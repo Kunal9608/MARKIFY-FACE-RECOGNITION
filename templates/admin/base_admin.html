@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="{{ theme }}">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MarkifyAI Admin – {% block title %}{% endblock %}</title>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Outfit:wght@600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', path='css/global.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', path='css/dashboard.css') }}">
+    {% block head %}{% endblock %}
+</head>
+<body>
+<div class="admin-layout">
+
+    <!-- Sidebar -->
+    <aside class="sidebar">
+        <div class="sidebar-header">
+            <div class="sidebar-brand">MARKIFY<span>AI</span></div>
+            <div class="sidebar-subtitle">Admin Portal</div>
+        </div>
+
+        <nav class="sidebar-nav">
+            <a href="/dashboard" class="nav-item {% if request.path == '/dashboard' %}active{% endif %}">
+                <span class="nav-icon">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+                </span>
+                Overview
+            </a>
+            <a href="/staff" class="nav-item {% if request.path.startswith('/staff') or request.path.startswith('/add_staff') %}active{% endif %}">
+                <span class="nav-icon">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                </span>
+                Staff Management
+            </a>
+            <a href="/data" class="nav-item {% if request.path == '/data' %}active{% endif %}">
+                <span class="nav-icon">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
+                </span>
+                Attendance Data
+            </a>
+
+
+            <a href="/settings" class="nav-item {% if request.path == '/settings' %}active{% endif %}">
+                <span class="nav-icon">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.07 4.93a10 10 0 0 1 1.41 1.41L19 8a7 7 0 0 1 0 8l1.47 1.65a10 10 0 0 1-1.41 1.41L17.5 18a7 7 0 0 1-7 0l-1.65 1.47a10 10 0 0 1-1.41-1.41L8 16a7 7 0 0 1 0-8L6.53 6.35a10 10 0 0 1 1.41-1.41L9.5 6a7 7 0 0 1 7 0z"/></svg>
+                </span>
+                Settings
+            </a>
+        </nav>
+
+        <div class="sidebar-footer">
+            <div class="sidebar-time" id="sidebar-time">00:00:00</div>
+            <button id="btn-logout" class="btn btn-outline" style="width:100%; font-size:0.875rem; padding:10px;">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+                Logout
+            </button>
+        </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <header class="top-header">
+            <div style="display:flex;align-items:center;gap:14px;">
+                <button id="btn-sidebar-toggle" class="btn btn-outline" style="display:none;padding:8px 12px;" onclick="document.querySelector('.sidebar').classList.toggle('mobile-open')" aria-label="Toggle sidebar">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+                </button>
+                <h2>{% block header %}{% endblock %}</h2>
+            </div>
+            <div class="header-right">
+                <span class="header-time" id="header-time">00:00:00</span>
+            </div>
+        </header>
+
+        <div class="content-body">
+            {% block content %}{% endblock %}
+        </div>
+    </main>
+
+</div>
+
+<!-- Global Toast Container -->
+<div id="global-toast-container"></div>
+
+<script>
+    // Global Toast
+    window.showToast = function(message, type='success', title=null) {
+        const container = document.getElementById('global-toast-container');
+        const toast = document.createElement('div');
+        toast.className = `prof-toast ${type}`;
+        const icons = { success: '✓', error: '✕', warning: '!' };
+        const displayTitle = title || (type.charAt(0).toUpperCase() + type.slice(1));
+        toast.innerHTML = `
+            <div class="toast-icon">${icons[type] || 'i'}</div>
+            <div class="toast-body">
+                <div class="toast-title">${displayTitle}</div>
+                <div class="toast-message">${message}</div>
+            </div>`;
+        container.appendChild(toast);
+        setTimeout(() => {
+            toast.style.animation = 'toastFadeOut 0.4s forwards';
+            setTimeout(() => toast.remove(), 400);
+        }, 4200);
+    };
+
+    // Clock
+    function tick() {
+        const t = new Date().toLocaleTimeString('en-IN');
+        const st = document.getElementById('sidebar-time');
+        const ht = document.getElementById('header-time');
+        if (st) st.textContent = t;
+        if (ht) ht.textContent = t;
+    }
+    tick();
+    setInterval(tick, 1000);
+
+    // Logout
+    document.getElementById('btn-logout').addEventListener('click', async () => {
+        await fetch('/api/logout', { method: 'POST' });
+        window.location.href = '/login';
+    });
+</script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

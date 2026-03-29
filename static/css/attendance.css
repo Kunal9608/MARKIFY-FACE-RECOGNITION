@@ -1,0 +1,259 @@
+/* ===========================
+   ATTENDANCE KIOSK LAYOUT
+   =========================== */
+.kiosk-page {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    background-color: var(--bg-main);
+    position: relative;
+    overflow: hidden;
+    padding: 24px 20px;
+}
+
+/* Ambient Background Orbs */
+.kiosk-page::before {
+    content: '';
+    position: fixed; top: -20%; left: -10%;
+    width: 600px; height: 600px;
+    background: radial-gradient(circle, rgba(37,99,235,0.08) 0%, transparent 70%);
+    pointer-events: none; z-index: 0;
+}
+.kiosk-page::after {
+    content: '';
+    position: fixed; bottom: -20%; right: -10%;
+    width: 500px; height: 500px;
+    background: radial-gradient(circle, rgba(139,92,246,0.06) 0%, transparent 70%);
+    pointer-events: none; z-index: 0;
+}
+
+/* ===========================
+   HEADER
+   =========================== */
+.kiosk-header {
+    text-align: center;
+    margin-bottom: 32px;
+    position: relative; z-index: 1;
+}
+.kiosk-brand {
+    font-family: 'Outfit', sans-serif;
+    font-size: 2rem; font-weight: 800;
+    letter-spacing: -1px;
+    color: var(--text-primary);
+}
+.kiosk-brand span { color: var(--primary); }
+.kiosk-tagline {
+    font-size: 0.8rem; color: var(--text-muted);
+    letter-spacing: 3px; text-transform: uppercase;
+    font-weight: 600; margin-top: 4px;
+}
+
+/* ===========================
+   TIME DISPLAY
+   =========================== */
+.time-panel { text-align: center; margin-bottom: 36px; position: relative; z-index: 1; }
+.time-display {
+    font-family: 'Outfit', sans-serif;
+    font-size: clamp(3.5rem, 10vw, 6rem);
+    font-weight: 800; letter-spacing: -3px; line-height: 1;
+    color: var(--text-primary);
+    background: linear-gradient(135deg, var(--text-primary) 60%, var(--primary) 100%);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    background-clip: text;
+}
+.date-display {
+    color: var(--text-secondary); font-size: 1rem;
+    margin-top: 10px; font-weight: 500; letter-spacing: 0.3px;
+}
+
+/* ===========================
+   CAMERA MODULE
+   =========================== */
+.kiosk-main { position: relative; z-index: 1; width: 100%; max-width: 460px; }
+
+.camera-module {
+    background: var(--bg-surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-xl);
+    padding: 36px;
+    box-shadow: var(--shadow-xl),
+                0 0 0 1px rgba(255,255,255,0.03) inset;
+    text-align: center;
+    position: relative;
+}
+
+/* Top accent glow line */
+.camera-module::before {
+    content: '';
+    position: absolute; top: 0; left: 15%; right: 15%; height: 1px;
+    background: linear-gradient(90deg, transparent, var(--primary), transparent);
+    opacity: 0.6;
+}
+
+.camera-stream {
+    position: relative; width: 100%; aspect-ratio: 4/3;
+    background: var(--camera-bg);
+    border-radius: var(--radius-lg); overflow: hidden;
+    border: 1px solid var(--border);
+    box-shadow: inset 0 2px 8px rgba(0,0,0,0.15);
+}
+
+#webcam {
+    width: 100%; height: 100%; object-fit: cover; transform: scaleX(-1);
+    display: block;
+}
+
+/* ===========================
+   SCANNING HUD OVERLAY
+   =========================== */
+.scanning-ui {
+    position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+    pointer-events: none;
+}
+
+/* Corner brackets */
+.face-target {
+    position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+    width: 240px; height: 290px;
+    transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.face-target::before, .face-target::after {
+    content: ''; position: absolute; width: 56px; height: 56px;
+    border-color: rgba(255,255,255,0.5); border-style: solid;
+    transition: all 0.4s ease;
+}
+.face-target::before { top: 0; left: 0; border-width: 4px 0 0 4px; border-radius: 16px 0 0 0; }
+.face-target::after  { bottom: 0; right: 0; border-width: 0 4px 4px 0; border-radius: 0 0 16px 0; }
+.corner { position: absolute; width: 56px; height: 56px; border-color: rgba(255,255,255,0.5); border-style: solid; transition: all 0.4s ease; }
+.corner-tr { top: 0; right: 0; border-width: 4px 4px 0 0; border-radius: 0 16px 0 0; }
+.corner-bl { bottom: 0; left: 0; border-width: 0 0 4px 4px; border-radius: 0 0 0 16px; }
+
+/* Active scanning state */
+.scanning-ui.active .face-target::before,
+.scanning-ui.active .face-target::after,
+.scanning-ui.active .corner {
+    border-color: var(--success);
+    filter: drop-shadow(0 0 8px rgba(16,185,129,0.9));
+}
+.scanning-ui.active .face-target { transform: translate(-50%, -50%) scale(0.96); }
+
+/* Pulse ring on active */
+.pulse-ring {
+    position: absolute; top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    width: 260px; height: 310px;
+    border: 2px solid var(--success);
+    border-radius: 16px; opacity: 0;
+    transition: opacity 0.3s ease;
+}
+.scanning-ui.active .pulse-ring {
+    opacity: 1;
+    animation: pulseRing 1.5s ease-in-out infinite;
+}
+@keyframes pulseRing {
+    0%   { transform: translate(-50%,-50%) scale(1); opacity: 0.6; }
+    100% { transform: translate(-50%,-50%) scale(1.08); opacity: 0; }
+}
+
+/* Laser scan line */
+.scan-line {
+    position: absolute; left: 0; right: 0; height: 3px;
+    background: linear-gradient(90deg, transparent, var(--success), transparent);
+    box-shadow: 0 0 16px 4px rgba(16,185,129,0.5);
+    opacity: 0; pointer-events: none; z-index: 10;
+}
+.scanning-ui.active .scan-line {
+    opacity: 1;
+    animation: scanMove 2s ease-in-out infinite alternate;
+}
+@keyframes scanMove {
+    0%   { top: 5%; opacity: 0; }
+    8%   { opacity: 1; }
+    92%  { opacity: 1; }
+    100% { top: 93%; opacity: 0; }
+}
+
+/* ===========================
+   CAMERA STATUS BADGE
+   =========================== */
+.camera-status {
+    position: absolute; bottom: 18px; left: 50%; transform: translateX(-50%);
+    background: rgba(8,12,22,0.88); padding: 7px 18px; border-radius: 30px;
+    font-size: 0.8rem; font-weight: 600; backdrop-filter: blur(10px);
+    color: #fff; box-shadow: 0 4px 16px rgba(0,0,0,0.3);
+    white-space: nowrap;
+    border: 1px solid rgba(255,255,255,0.08);
+}
+
+/* ===========================
+   CONTROLS MODULE
+   =========================== */
+.controls-module { margin-top: 28px; }
+.btn-large { width: 100%; padding: 16px; font-size: 1rem; border-radius: var(--radius-md); }
+.helper-text {
+    color: var(--text-muted); margin-top: 14px;
+    font-size: 0.85rem; font-weight: 500;
+}
+kbd {
+    background-color: var(--bg-elevated); padding: 3px 8px; border-radius: 6px;
+    font-family: monospace; border: 1px solid var(--border);
+    color: var(--text-primary); font-size: 0.82rem; font-weight: 600;
+}
+
+/* ===========================
+   KIOSK TOAST (Centered bottom)
+   =========================== */
+.toast {
+    position: fixed; bottom: -160px; left: 50%; transform: translateX(-50%);
+    background: rgba(8, 12, 22, 0.92); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-top: 1px solid rgba(255,255,255,0.14);
+    padding: 22px 28px; border-radius: var(--radius-xl);
+    display: flex; align-items: center; gap: 20px;
+    box-shadow: 0 32px 64px -16px rgba(0,0,0,0.7);
+    z-index: 1000; min-width: 360px; max-width: 480px;
+    transition: bottom 0.55s cubic-bezier(0.34, 1.56, 0.64, 1);
+    color: #fff; overflow: hidden;
+}
+.toast.show { bottom: 44px; }
+
+.toast::before {
+    content: ''; position: absolute; left: 0; top: 0; bottom: 0;
+    width: 4px; border-radius: 4px 0 0 4px;
+}
+.toast.success::before { background: var(--success); box-shadow: 0 0 16px var(--success); }
+.toast.error::before   { background: var(--danger);  box-shadow: 0 0 16px var(--danger); }
+.toast.warning::before { background: var(--warning); box-shadow: 0 0 16px var(--warning); }
+
+.toast-icon {
+    width: 46px; height: 46px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.3rem; font-weight: bold; flex-shrink: 0;
+}
+.toast.success .toast-icon { background: rgba(16,185,129,0.2); color: #34d399; border: 1px solid rgba(16,185,129,0.35); }
+.toast.error   .toast-icon { background: rgba(239,68,68,0.2);  color: #f87171; border: 1px solid rgba(239,68,68,0.35); }
+.toast.warning .toast-icon { background: rgba(245,158,11,0.2); color: #fbbf24; border: 1px solid rgba(245,158,11,0.35); }
+
+.toast-content { flex: 1; }
+.toast-content h4 { font-size: 1rem; margin-bottom: 4px; color: #fff; font-weight: 700; letter-spacing: 0.3px; }
+.toast-content p  { font-size: 0.88rem; color: rgba(255,255,255,0.65); margin-bottom: 10px; line-height: 1.4; }
+.toast-badges { display: flex; gap: 8px; flex-wrap: wrap; }
+.kiosk-badge {
+    font-size: 0.75rem; padding: 4px 12px; border-radius: 12px;
+    font-weight: 700; display: none;
+}
+.kiosk-badge.present { background: rgba(16,185,129,0.2); border: 1px solid rgba(16,185,129,0.35); color: #34d399; }
+.kiosk-badge.late    { background: rgba(245,158,11,0.2); border: 1px solid rgba(245,158,11,0.35); color: #fbbf24; }
+.kiosk-badge.conf    { background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.15); color: #cbd5e1; }
+.toast.success .kiosk-badge { display: inline-block; }
+
+/* ===========================
+   RESPONSIVE
+   =========================== */
+@media (max-width: 520px) {
+    .camera-module { padding: 24px; }
+    .toast { min-width: 90vw; }
+    .time-display { font-size: 3.5rem; }
+}

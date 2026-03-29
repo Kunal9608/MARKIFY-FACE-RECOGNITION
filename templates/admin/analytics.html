@@ -1,0 +1,219 @@
+{% extends "admin/base_admin.html" %}
+
+{% block title %}Analytics{% endblock %}
+{% block header %}Attendance Analytics{% endblock %}
+
+{% block content %}
+<style>
+.analytics-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 28px;
+    margin-bottom: 32px;
+}
+.analytics-card {
+    background: var(--bg-surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-xl);
+    padding: 28px;
+    box-shadow: var(--shadow-md);
+}
+.analytics-card h3 {
+    font-size: 0.95rem; font-weight: 700;
+    color: var(--text-primary); margin-bottom: 20px;
+    display: flex; align-items: center; gap: 10px;
+}
+.analytics-card canvas { max-height: 240px; }
+
+/* Top Late Table */
+.late-table { width: 100%; border-collapse: collapse; }
+.late-table th { font-size: 0.7rem; color: var(--text-muted); font-weight:700; text-transform:uppercase; letter-spacing:1px; padding: 8px 0; border-bottom: 1px solid var(--border); text-align: left; }
+.late-table td { padding: 12px 0; border-bottom: 1px solid var(--border); font-size: 0.875rem; color: var(--text-primary); }
+.late-table tr:last-child td { border-bottom: none; }
+.late-rank { width: 28px; height: 28px; border-radius: 50%; background: var(--primary-glow); color: var(--primary); display: inline-flex; align-items: center; justify-content: center; font-weight: 800; font-size: 0.8rem; }
+.late-rank.top { background: var(--danger-bg); color: var(--danger); }
+
+@media (max-width: 1100px) { .analytics-grid { grid-template-columns: 1fr; } }
+</style>
+
+<!-- Month Summary Cards -->
+<div class="stats-grid" style="margin-bottom:32px;" id="month-stats">
+    <div class="stat-card"><div class="stat-icon icon-primary">📊</div>
+        <div class="stat-info"><h3>This Month – Present</h3><p id="m-present" class="skeleton" style="width:80px;height:42px;border-radius:8px;">&nbsp;</p></div></div>
+    <div class="stat-card"><div class="stat-icon icon-warning">⏰</div>
+        <div class="stat-info"><h3>This Month – Late</h3><p id="m-late" class="skeleton" style="width:80px;height:42px;border-radius:8px;">&nbsp;</p></div></div>
+    <div class="stat-card"><div class="stat-icon icon-success">🎯</div>
+        <div class="stat-info"><h3>Avg Attendance %</h3><p id="m-pct" class="skeleton" style="width:80px;height:42px;border-radius:8px;">&nbsp;</p></div></div>
+    <div class="stat-card"><div class="stat-icon icon-danger">🔁</div>
+        <div class="stat-info"><h3>Total Working Days</h3><p id="m-days" class="skeleton" style="width:80px;height:42px;border-radius:8px;">&nbsp;</p></div></div>
+</div>
+
+<div class="analytics-grid">
+    <!-- Attendance % per Employee -->
+    <div class="analytics-card">
+        <h3><span class="section-dot blue"></span> Attendance % – This Month</h3>
+        <canvas id="chart-emp-pct"></canvas>
+    </div>
+
+    <!-- Late Frequency -->
+    <div class="analytics-card">
+        <h3><span class="section-dot" style="background:var(--warning);box-shadow:0 0 8px var(--warning);"></span> Late Frequency – Top 5</h3>
+        <div id="top-late-container">
+            <table class="late-table">
+                <thead><tr><th>#</th><th>Employee</th><th>Late Count</th></tr></thead>
+                <tbody id="top-late-body">
+                    {% for i in range(5) %}
+                    <tr><td><span class="skeleton" style="width:28px;height:28px;border-radius:50%;display:inline-block;"></span></td>
+                        <td><span class="skeleton" style="width:120px;height:13px;border-radius:6px;display:block;"></span></td>
+                        <td><span class="skeleton" style="width:60px;height:13px;border-radius:6px;display:block;"></span></td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Weekly Summary -->
+    <div class="analytics-card">
+        <h3><span class="section-dot green"></span> Weekly Summary – Last 8 Weeks</h3>
+        <canvas id="chart-weekly"></canvas>
+    </div>
+
+    <!-- Monthly Trend -->
+    <div class="analytics-card">
+        <h3><span class="section-dot" style="background:var(--accent);box-shadow:0 0 8px var(--accent);"></span> Monthly Trend – Last 6 Months</h3>
+        <canvas id="chart-monthly"></canvas>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', async () => {
+    const res  = await fetch('/api/reports/analytics');
+    const data = await res.json();
+    if (!data.success) return;
+
+    const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+    const grid   = isDark ? 'rgba(255,255,255,0.05)' : 'rgba(0,0,0,0.04)';
+    const tick   = isDark ? '#4a6080' : '#94a3b8';
+    const chartFont = { family: "'Plus Jakarta Sans',sans-serif", size: 11, weight: '600' };
+
+    const empStats   = data.data.employee_stats  || [];
+    const topLate    = data.data.top_late         || [];
+    const weekly     = data.data.weekly_summary   || [];
+    const monthly    = data.data.monthly_summary  || [];
+
+    // ─── Month summary cards ───────────────────────────────────────────────
+    const totPresent = empStats.reduce((s,e) => s + (e.present||0), 0);
+    const totLate    = empStats.reduce((s,e) => s + (e.late||0),    0);
+    const avgPct     = empStats.length ? (empStats.reduce((s,e) => s + e.attendance_pct, 0) / empStats.length).toFixed(1) : '—';
+    const workDays   = weekly.length ? weekly[weekly.length-1] && (weekly.slice(-4).reduce((s,w)=>s+(w.total||0),0)) : 0;
+
+    animNum('m-present', totPresent);
+    animNum('m-late',    totLate);
+    document.getElementById('m-pct').textContent  = avgPct + '%';
+    document.getElementById('m-pct').classList.remove('skeleton');
+    document.getElementById('m-pct').style = '';
+    animNum('m-days', workDays);
+
+    // ─── Attendance % per Employee ─────────────────────────────────────────
+    if (empStats.length) {
+        new Chart(document.getElementById('chart-emp-pct'), {
+            type: 'bar',
+            data: {
+                labels: empStats.map(e => e.name.split(' ')[0]),
+                datasets: [{
+                    label: 'Attendance %',
+                    data: empStats.map(e => e.attendance_pct),
+                    backgroundColor: empStats.map(e => e.attendance_pct >= 75
+                        ? 'rgba(16,185,129,0.75)' : 'rgba(239,68,68,0.7)'),
+                    borderRadius: 6, borderSkipped: false
+                }]
+            },
+            options: barOptions('Attendance %', grid, tick, chartFont, 100)
+        });
+    }
+
+    // ─── Top Late Employees ────────────────────────────────────────────────
+    const tbody = document.getElementById('top-late-body');
+    tbody.innerHTML = '';
+    topLate.forEach((e, i) => {
+        const isTop = i === 0 && e.late_count > 0;
+        tbody.innerHTML += `<tr>
+            <td><span class="late-rank ${isTop?'top':''}">${i+1}</span></td>
+            <td><strong>${e.name}</strong><br><small style="color:var(--text-muted);">${e.employee_code}</small></td>
+            <td><strong style="color:${e.late_count>3?'var(--danger)':'var(--text-primary)'};">${e.late_count}</strong> days</td>
+        </tr>`;
+    });
+    if (!topLate.length) {
+        tbody.innerHTML = '<tr><td colspan="3" style="text-align:center;color:var(--text-muted);padding:20px;">No data yet</td></tr>';
+    }
+
+    // ─── Weekly Summary ────────────────────────────────────────────────────
+    if (weekly.length) {
+        new Chart(document.getElementById('chart-weekly'), {
+            type: 'line',
+            data: {
+                labels: weekly.map(w => w.week),
+                datasets: [
+                    { label:'Present', data: weekly.map(w=>w.present), borderColor:'#10b981', backgroundColor:'rgba(16,185,129,0.08)', fill:true, tension:0.4, borderWidth:2.5, pointRadius:4 },
+                    { label:'Late',    data: weekly.map(w=>w.late),    borderColor:'#f59e0b', backgroundColor:'rgba(245,158,11,0.06)',  fill:true, tension:0.4, borderWidth:2.5, pointRadius:4 }
+                ]
+            },
+            options: lineOptions(grid, tick, chartFont)
+        });
+    }
+
+    // ─── Monthly Trend ─────────────────────────────────────────────────────
+    if (monthly.length) {
+        new Chart(document.getElementById('chart-monthly'), {
+            type: 'bar',
+            data: {
+                labels: monthly.map(m => m.month),
+                datasets: [
+                    { label:'Present', data: monthly.map(m=>m.present), backgroundColor:'rgba(37,99,235,0.75)', borderRadius:5, borderSkipped:false },
+                    { label:'Late',    data: monthly.map(m=>m.late),    backgroundColor:'rgba(245,158,11,0.7)',  borderRadius:5, borderSkipped:false }
+                ]
+            },
+            options: barOptions('Count', grid, tick, chartFont)
+        });
+    }
+
+    // ─── Helpers ───────────────────────────────────────────────────────────
+    function animNum(id, target) {
+        const el = document.getElementById(id);
+        el.classList.remove('skeleton'); el.style = '';
+        let current = 0; const step = Math.ceil(target / 20);
+        const t = setInterval(() => {
+            current = Math.min(current + step, target);
+            el.textContent = current;
+            if (current >= target) clearInterval(t);
+        }, 40);
+    }
+
+    function barOptions(label, grid, tick, font, max=null) {
+        return {
+            responsive: true, maintainAspectRatio: true,
+            plugins: { legend: { display: false } },
+            scales: {
+                y: { beginAtZero: true, max: max||undefined, ticks:{color:tick,font}, grid:{color:grid}, border:{dash:[4,4],color:'transparent'} },
+                x: { ticks:{color:tick,font}, grid:{display:false} }
+            }
+        };
+    }
+
+    function lineOptions(grid, tick, font) {
+        return {
+            responsive: true, maintainAspectRatio: true,
+            plugins: { legend: { position:'top', labels:{ usePointStyle:true, boxWidth:8, color:tick, font } } },
+            scales: {
+                y: { beginAtZero:true, ticks:{color:tick,stepSize:1,font}, grid:{color:grid}, border:{dash:[4,4],color:'transparent'} },
+                x: { ticks:{color:tick,font}, grid:{display:false} }
+            },
+            interaction: { mode:'index', intersect:false }
+        };
+    }
+});
+</script>
+{% endblock %}

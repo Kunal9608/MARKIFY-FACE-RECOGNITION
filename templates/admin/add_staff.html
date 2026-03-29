@@ -1,0 +1,314 @@
+{% extends "admin/base_admin.html" %}
+
+{% block title %}Add Staff{% endblock %}
+{% block header %}Add New Staff Member{% endblock %}
+
+{% block content %}
+<style>
+/* Step Indicator */
+.step-progress { display:flex; align-items:center; justify-content:center; gap:0; margin-bottom:36px; }
+.step-item { display:flex; align-items:center; gap:0; }
+.step-circle {
+    width:40px; height:40px; border-radius:50%;
+    display:flex; align-items:center; justify-content:center;
+    font-weight:800; font-size:0.9rem; transition:all 0.4s;
+    border:2px solid var(--border);
+    background:var(--bg-surface); color:var(--text-muted);
+    flex-shrink:0;
+}
+.step-circle.active { background:var(--primary); color:#fff; border-color:var(--primary); box-shadow:0 0 0 6px var(--primary-glow); }
+.step-circle.done   { background:var(--success); color:#fff; border-color:var(--success); }
+.step-label { font-size:0.78rem; font-weight:600; margin-top:0; color:var(--text-muted); }
+.step-label.active { color:var(--primary); }
+.step-connector { width:80px; height:2px; background:var(--border); margin:0; flex-shrink:0; transition:background 0.4s; }
+.step-connector.done { background:var(--success); }
+.step-with-label { display:flex; flex-direction:column; align-items:center; gap:8px; }
+
+.staff-form-card {
+    max-width:620px; margin:0 auto;
+    background:var(--bg-surface); border:1px solid var(--border);
+    border-radius:var(--radius-xl); padding:40px;
+    box-shadow:var(--shadow-xl);
+    position:relative;
+}
+.staff-form-card::before {
+    content:''; position:absolute; top:0; left:20%; right:20%; height:1px;
+    background:linear-gradient(90deg,transparent,var(--primary),transparent); opacity:0.5;
+}
+</style>
+
+<!-- Step Indicator -->
+<div class="step-progress">
+    <div class="step-with-label">
+        <div class="step-circle active" id="step1-circle">1</div>
+        <span class="step-label active" id="step1-label">Face Registration</span>
+    </div>
+    <div class="step-connector" id="step-connector"></div>
+    <div class="step-with-label">
+        <div class="step-circle" id="step2-circle">2</div>
+        <span class="step-label" id="step2-label">Personal Details</span>
+    </div>
+</div>
+
+<!-- Step 1: Face Capture -->
+<div class="staff-form-card" id="step-1-section" style="text-align:center;">
+    <h3 style="margin-bottom:8px;">Face Registration</h3>
+    <p style="color:var(--text-muted);font-size:0.875rem;margin-bottom:24px;line-height:1.6;">
+        Position your face clearly in the frame. Ensure good lighting and look directly at the camera.
+    </p>
+
+    <div class="camera-capture-box" style="max-width:380px;margin:0 auto 24px;">
+        <video id="capture-video" autoplay playsinline muted></video>
+        <div id="capture-overlay" style="position:absolute;bottom:14px;left:50%;transform:translateX(-50%);background:rgba(8,12,22,0.85);backdrop-filter:blur(8px);padding:7px 18px;border-radius:30px;font-size:0.8rem;font-weight:600;color:#fff;border:1px solid rgba(255,255,255,0.1);white-space:nowrap;">
+            Initializing Camera...
+        </div>
+    </div>
+
+    <p id="system-msg" style="font-size:0.9rem;font-weight:600;min-height:22px;margin-bottom:14px;"></p>
+
+    <div style="display:flex;flex-direction:column;gap:14px;max-width:380px;margin:0 auto 14px;">
+        <div style="display:flex;gap:14px;width:100%;">
+            <button type="button" class="btn btn-outline" id="btn-snapshot" style="flex:1;padding:13px;">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M16 8v-2a2 2 0 0 0-2-2H10a2 2 0 0 0-2 2v2"/><rect x="2" y="8" width="20" height="13" rx="2"/></svg>
+                Capture Face
+            </button>
+        </div>
+        <button type="button" id="btn-next-step" class="btn btn-primary" style="width:100%;padding:14px;font-size:1rem;" disabled>
+            Next: Personal Details →
+        </button>
+    </div>
+</div>
+
+<!-- Step 2: Personal Details -->
+<div class="staff-form-card" id="step-2-section" style="display:none;">
+    <form id="add-staff-form" autocomplete="off">
+        <div class="form-group">
+            <label>Full Name</label>
+            <input type="text" id="name" class="form-control" placeholder="John Doe" required>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;">
+            <div class="form-group">
+                <label>Employee Code</label>
+                <input type="text" id="emp-code" class="form-control" value="EMP{{ range(1000,9999)|random }}" readonly style="opacity:0.75;cursor:not-allowed;">
+            </div>
+            <div class="form-group">
+                <label>Role</label>
+                <input type="text" id="role" class="form-control" placeholder="e.g. Engineer" required>
+            </div>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;">
+            <div class="form-group">
+                <label>Date of Birth</label>
+                <input type="date" id="dob" class="form-control" required>
+            </div>
+            <div class="form-group">
+                <label>Contact Number</label>
+                <input type="text" id="contact" class="form-control" placeholder="+91 XXXXXXXXXX" maxlength="14" required>
+            </div>
+        </div>
+        <div class="form-group">
+            <label>Aadhaar Number</label>
+            <input type="text" id="aadhaar" class="form-control" pattern="\d{4}-\d{4}-\d{4}" placeholder="XXXX-XXXX-XXXX" maxlength="14" required>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;">
+            <div class="form-group">
+                <label>Email Address</label>
+                <input type="email" id="email" class="form-control" placeholder="staff@company.com" required>
+            </div>
+            <div class="form-group">
+                <label>Salary (₹)</label>
+                <input type="number" id="salary" class="form-control" placeholder="50000" required>
+            </div>
+        </div>
+        <div id="step2-error" style="color:var(--danger);font-size:0.875rem;font-weight:600;margin-bottom:12px;display:none;"></div>
+    </form>
+    
+    <div style="display:flex;gap:14px;margin-top:20px;">
+        <button type="button" id="btn-back" class="btn btn-outline" style="flex:0.4;padding:14px;">
+            ← Back
+        </button>
+        <button type="button" id="btn-submit" class="btn btn-primary" style="flex:1;padding:14px;font-size:1rem;">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+            Save Staff Member
+        </button>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', async () => {
+    const step1 = document.getElementById('step-1-section');
+    const step2 = document.getElementById('step-2-section');
+    const video  = document.getElementById('capture-video');
+    const overlay  = document.getElementById('capture-overlay');
+    const sysMsg   = document.getElementById('system-msg');
+    const btnSnap  = document.getElementById('btn-snapshot');
+    const btnSave  = document.getElementById('btn-submit');
+    const btnNext  = document.getElementById('btn-next-step');
+    const errEl    = document.getElementById('step2-error');
+    let localStream = null;
+    let imageToSave = null;
+
+    // ── Start Camera Immediately ─────────────────────────────────────
+    async function initCamera() {
+        try {
+            localStream = await navigator.mediaDevices.getUserMedia({ 
+                video: { facingMode:'user', width:{ideal:1280} } 
+            });
+            video.srcObject = localStream;
+            overlay.textContent = 'Ready to Capture';
+        } catch(e) {
+            overlay.textContent = 'Camera access denied';
+            overlay.style.color = 'var(--danger)';
+        }
+    }
+    initCamera();
+
+    // ── Step indicator helpers ───────────────────────────────────────
+    function goStep2() {
+        if (localStream) { localStream.getTracks().forEach(t=>t.stop()); localStream=null; }
+        document.getElementById('step1-circle').classList.replace('active','done');
+        document.getElementById('step1-circle').innerHTML = '✓';
+        document.getElementById('step-connector').classList.add('done');
+        document.getElementById('step2-circle').classList.add('active');
+        document.getElementById('step2-label').classList.add('active');
+        step1.style.display = 'none'; step2.style.display = 'block';
+    }
+    function goStep1() {
+        initCamera();
+        document.getElementById('step1-circle').classList.replace('done','active');
+        document.getElementById('step1-circle').textContent = '1';
+        document.getElementById('step-connector').classList.remove('done');
+        document.getElementById('step2-circle').classList.remove('active');
+        document.getElementById('step2-label').classList.remove('active');
+        step2.style.display = 'none'; step1.style.display = 'block';
+    }
+
+    // ── Aadhaar formatter ────────────────────────────────────────────
+    document.getElementById('aadhaar').addEventListener('input', function(e) {
+        let v = e.target.value.replace(/\D/g,'');
+        let f = '';
+        for(let i=0;i<v.length;i++) { if(i>0&&i%4===0) f+='-'; f+=v[i]; }
+        e.target.value = f.substring(0,14);
+    });
+
+    // ── Contact formatter ────────────────────────────────────────────
+    const contactInput = document.getElementById('contact');
+    contactInput.addEventListener('input', function(e) {
+        if(!e.target.value.startsWith('+91 ')) {
+            const n=e.target.value.replace(/\D/g,'');
+            e.target.value='+91 '+(n.startsWith('91')&&n.length>10?n.substring(2):n);
+        } else {
+            e.target.value='+91 '+e.target.value.substring(4).replace(/\D/g,'').substring(0,10);
+        }
+    });
+    contactInput.addEventListener('focus', e => { if(!e.target.value) e.target.value='+91 '; });
+
+    // ── Step 1: Snapshot & Verification ──────────────────────────────
+    btnSnap.addEventListener('click', async () => {
+        const canvas = document.createElement('canvas');
+        canvas.width=video.videoWidth; canvas.height=video.videoHeight;
+        canvas.getContext('2d').drawImage(video,0,0);
+        imageToSave = canvas.toDataURL('image/jpeg',0.9);
+
+        overlay.textContent = 'Verifying Face...';
+        overlay.style.color = 'var(--warning)';
+        sysMsg.textContent  = '';
+        sysMsg.style.color  = '';
+        btnSnap.disabled    = true;
+
+        try {
+            const res  = await fetch('/api/staff/verify_face', {
+                method:'POST', headers:{'Content-Type':'application/json'},
+                body: JSON.stringify({ image:imageToSave })
+            });
+            const data = await res.json();
+            if (data.success) {
+                overlay.textContent = '✓ Face Verified';
+                overlay.style.color = 'var(--success)';
+                sysMsg.textContent  = 'Verification successful. Proceed to next step.';
+                sysMsg.style.color  = 'var(--success)';
+                btnNext.disabled    = false;
+            } else {
+                overlay.textContent = '✕ Verification Failed';
+                overlay.style.color = 'var(--danger)';
+                sysMsg.textContent  = data.message || 'Face could not be verified. Please try again.';
+                sysMsg.style.color  = 'var(--danger)';
+                btnNext.disabled    = true;
+                imageToSave = null;
+            }
+        } catch(e) {
+            overlay.textContent = 'Network error';
+            sysMsg.textContent = 'Please check your connection.';
+            sysMsg.style.color  = 'var(--danger)';
+        } finally {
+            btnSnap.disabled = false;
+        }
+    });
+
+    // ── Step 1: Next Button ──────────────────────────────────────────
+    btnNext.addEventListener('click', () => {
+        goStep2();
+    });
+
+    // ── Step 2: Back Button ──────────────────────────────────────────
+    document.getElementById('btn-back').addEventListener('click', () => {
+        goStep1();
+    });
+
+    // ── Step 2: Save Staff Member ─────────────────────────────────────
+    btnSave.addEventListener('click', async () => {
+        const form = document.getElementById('add-staff-form');
+        if (!form.checkValidity()) { form.reportValidity(); return; }
+
+        if (!imageToSave) {
+            errEl.textContent = 'Face image is missing. Please go back and capture your face.';
+            errEl.style.display = 'block';
+            return;
+        }
+
+        btnSave.disabled = true;
+        btnSave.innerHTML = '⏳ Saving...';
+        errEl.style.display = 'none';
+
+        const payload = {
+            name: document.getElementById('name').value,
+            employee_code: document.getElementById('emp-code').value,
+            dob:  document.getElementById('dob').value,
+            role: document.getElementById('role').value,
+            contact: document.getElementById('contact').value,
+            aadhaar: document.getElementById('aadhaar').value,
+            email: document.getElementById('email').value,
+            salary: parseFloat(document.getElementById('salary').value || 0),
+            image: imageToSave
+        };
+
+        try {
+            const res  = await fetch('/api/staff', { 
+                method:'POST', 
+                headers:{'Content-Type':'application/json'}, 
+                body:JSON.stringify(payload) 
+            });
+            const data = await res.json();
+
+            if (data.success) {
+                sysMsg.textContent = data.message;
+                sysMsg.style.color = 'var(--success)';
+                setTimeout(() => window.location.href='/staff', 1500);
+            } else {
+                errEl.textContent = data.message;
+                errEl.style.display = 'block';
+                btnSave.disabled = false;
+                btnSave.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg> Save Staff Member';
+            }
+        } catch(e) {
+            errEl.textContent = 'Network error. Please try again.';
+            errEl.style.display = 'block';
+            btnSave.disabled = false;
+            btnSave.innerHTML = 'Save Staff Member';
+        }
+    });
+});
+</script>
+{% endblock %}

@@ -1,0 +1,262 @@
+{% extends "admin/base_admin.html" %}
+
+{% block title %}Staff Management{% endblock %}
+{% block header %}Staff Management{% endblock %}
+
+{% block content %}
+<div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:24px; flex-wrap:wrap; gap:14px;">
+    <div style="display:flex; gap:10px; flex-wrap:wrap;">
+        <div style="position:relative;">
+            <svg style="position:absolute;left:12px;top:50%;transform:translateY(-50%);pointer-events:none;" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <input type="text" id="staff-search" placeholder="Search name or employee ID..." class="form-control" style="padding-left:38px;width:280px;" oninput="filterStaff()">
+        </div>
+        <select id="staff-sort" class="form-control" style="width:auto;" onchange="filterStaff()">
+            <option value="name">Sort: Name A–Z</option>
+            <option value="role">Sort: Role</option>
+            <option value="code">Sort: Employee ID</option>
+        </select>
+    </div>
+    <a href="/add_staff" class="btn btn-primary">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        Add New Staff
+    </a>
+</div>
+
+<div class="table-wrapper">
+    <table class="data-table">
+        <thead>
+            <tr>
+                <th>Employee</th>
+                <th>Role</th>
+                <th>Contact</th>
+                <th>Aadhaar</th>
+                <th style="text-align:right;">Actions</th>
+            </tr>
+        </thead>
+        <tbody id="staff-tbody">
+            {% for i in range(4) %}
+            <tr class="skeleton-row">
+                <td><div style="display:flex;align-items:center;gap:12px;"><span style="width:36px;height:36px;border-radius:50%;flex-shrink:0;"></span><div><span style="height:14px;display:block;margin-bottom:6px;"></span><span style="height:11px;width:70%;display:block;"></span></div></div></td>
+                <td><span style="width:80px;"></span></td>
+                <td><span></span></td>
+                <td><span></span></td>
+                <td><span style="width:120px;float:right;"></span></td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<!-- Edit Modal -->
+<div id="edit-modal" style="display:none;" class="modal-overlay">
+    <div class="modal-content" style="max-width:480px;">
+        <h3 style="margin-bottom:24px;">Edit Staff Details</h3>
+        <form id="edit-staff-form" autocomplete="off">
+            <input type="hidden" id="edit-id">
+            <div class="form-group">
+                <label>Full Name</label>
+                <input type="text" id="edit-name" class="form-control" required>
+            </div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;">
+                <div class="form-group">
+                    <label>Role</label>
+                    <input type="text" id="edit-role" class="form-control" required>
+                </div>
+                <div class="form-group">
+                    <label>Salary (₹)</label>
+                    <input type="number" id="edit-salary" class="form-control" required>
+                </div>
+            </div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;">
+                <div class="form-group">
+                    <label>Contact</label>
+                    <input type="text" id="edit-contact" class="form-control" placeholder="+91 XXXXXXXXXX" maxlength="14" required>
+                </div>
+                <div class="form-group">
+                    <label>Email</label>
+                    <input type="email" id="edit-email" class="form-control" required>
+                </div>
+            </div>
+            <div style="display:flex;gap:14px;margin-top:8px;">
+                <button type="button" class="btn btn-outline" id="btn-cancel-edit" style="flex:1;">Cancel</button>
+                <button type="submit" class="btn btn-primary" style="flex:1;">Save Changes</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Delete Confirm Modal -->
+<div id="confirm-modal" style="display:none;" class="modal-overlay">
+    <div class="modal-content" style="max-width:380px; text-align:center;">
+        <div style="width:56px;height:56px;background:var(--danger-bg);border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto 18px;border:1px solid rgba(239,68,68,0.25);">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="var(--danger)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>
+        </div>
+        <h3 style="margin-bottom:8px;">Delete Staff Member?</h3>
+        <p id="confirm-name-display" style="color:var(--primary);font-weight:700;margin-bottom:8px;"></p>
+        <p style="color:var(--text-secondary);font-size:0.875rem;margin-bottom:24px;line-height:1.6;">This will permanently delete the staff record and all their attendance history. This cannot be undone.</p>
+        <div style="display:flex;gap:14px;">
+            <button class="btn btn-outline" id="btn-cancel-delete" style="flex:1;padding:12px;">Cancel</button>
+            <button class="btn btn-danger" id="btn-confirm-delete" style="flex:1;padding:12px;">Yes, Delete</button>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', async () => {
+    const res   = await fetch('/api/staff');
+    const data  = await res.json();
+    const tbody = document.getElementById('staff-tbody');
+    let staffMap = {};
+    let deleteTargetId = null;
+
+    setTimeout(() => {
+        tbody.innerHTML = '';
+        if (!data.success || !data.data.length) {
+            tbody.innerHTML = `<tr><td colspan="5" style="text-align:center;padding:40px;color:var(--text-muted);">No staff registered yet. <a href="/add_staff" style="color:var(--primary);">Add the first member →</a></td></tr>`;
+            return;
+        }
+
+        data.data.forEach(s => {
+            staffMap[s.id] = s;
+            const initials = s.name.split(' ').map(w=>w[0]).join('').substring(0,2);
+            const tr = document.createElement('tr');
+            tr.dataset.id   = s.id;
+            tr.dataset.name = s.name;
+            tr.dataset.code = s.employee_code;
+            tr.dataset.role = s.role || '';
+            tr.innerHTML = `
+                <td>
+                    <div style="display:flex;align-items:center;gap:12px;">
+                        <div style="width:36px;height:36px;border-radius:50%;background:var(--primary-glow);color:var(--primary);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:0.8rem;flex-shrink:0;border:1px solid rgba(37,99,235,0.2);">${initials}</div>
+                        <div>
+                            <strong style="display:block;font-size:0.9rem;">${s.name}</strong>
+                            <small style="color:var(--text-muted);">${s.employee_code}</small>
+                        </div>
+                    </div>
+                </td>
+                <td><span class="badge secondary">${s.role || 'N/A'}</span></td>
+                <td style="color:var(--text-secondary);font-size:0.875rem;">${s.contact || '—'}</td>
+                <td style="color:var(--text-muted);font-size:0.875rem;font-variant-numeric:tabular-nums;">${s.aadhaar || '—'}</td>
+                <td style="text-align:right;">
+                    <div style="display:inline-flex;gap:8px;">
+                        <button class="btn btn-outline btn-edit" data-id="${s.id}" style="padding:7px 14px;font-size:0.8rem;">Edit</button>
+                        <button class="btn btn-outline btn-delete" data-id="${s.id}" data-name="${s.name}" style="padding:7px 14px;font-size:0.8rem;border-color:var(--danger);color:var(--danger);">Delete</button>
+                    </div>
+                </td>`;
+            tbody.appendChild(tr);
+        });
+
+        // Edit
+        document.querySelectorAll('.btn-edit').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const s = staffMap[btn.dataset.id];
+                document.getElementById('edit-id').value      = s.id;
+                document.getElementById('edit-name').value    = s.name;
+                document.getElementById('edit-role').value    = s.role    || '';
+                document.getElementById('edit-salary').value  = s.salary  || '';
+                document.getElementById('edit-contact').value = s.contact || '+91 ';
+                document.getElementById('edit-email').value   = s.email   || '';
+                document.getElementById('edit-modal').style.display = 'flex';
+            });
+        });
+
+        // Delete
+        document.querySelectorAll('.btn-delete').forEach(btn => {
+            btn.addEventListener('click', () => {
+                deleteTargetId = btn.dataset.id;
+                document.getElementById('confirm-name-display').textContent = btn.dataset.name;
+                document.getElementById('confirm-modal').style.display = 'flex';
+            });
+        });
+    }, 500);
+
+    // Cancel Edit
+    document.getElementById('btn-cancel-edit').addEventListener('click', () => {
+        document.getElementById('edit-modal').style.display = 'none';
+    });
+
+    // Cancel Delete
+    document.getElementById('btn-cancel-delete').addEventListener('click', () => {
+        document.getElementById('confirm-modal').style.display = 'none';
+        deleteTargetId = null;
+    });
+
+    // Confirm Delete
+    document.getElementById('btn-confirm-delete').addEventListener('click', async () => {
+        if (!deleteTargetId) return;
+        const btn = document.getElementById('btn-confirm-delete');
+        btn.disabled = true; btn.textContent = 'Deleting...';
+        await fetch(`/api/staff/${deleteTargetId}`, { method: 'DELETE' });
+        window.location.reload();
+    });
+
+    // Contact formatter
+    const editContact = document.getElementById('edit-contact');
+    editContact.addEventListener('input', function(e) {
+        if (!e.target.value.startsWith('+91 ')) {
+            const n = e.target.value.replace(/\D/g,'');
+            e.target.value = '+91 ' + (n.startsWith('91') && n.length > 10 ? n.substring(2) : n);
+        } else {
+            e.target.value = '+91 ' + e.target.value.substring(4).replace(/\D/g,'').substring(0,10);
+        }
+    });
+    editContact.addEventListener('focus', e => { if (!e.target.value) e.target.value = '+91 '; });
+
+    // Edit submit
+    document.getElementById('edit-staff-form').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const id = document.getElementById('edit-id').value;
+        const payload = {
+            name: document.getElementById('edit-name').value,
+            role: document.getElementById('edit-role').value,
+            salary: parseFloat(document.getElementById('edit-salary').value),
+            contact: document.getElementById('edit-contact').value,
+            email: document.getElementById('edit-email').value
+        };
+        const res = await fetch(`/api/staff/${id}`, {
+            method: 'PUT', headers: {'Content-Type':'application/json'}, body: JSON.stringify(payload)
+        });
+        const d = await res.json();
+        if (d.success) { showToast('Staff details updated.', 'success'); setTimeout(() => window.location.reload(), 1000); }
+        else showToast(d.message, 'error');
+    });
+});
+
+// ── Live Search & Sort ─────────────────────────────────────────────────────
+window.filterStaff = function() {
+    const query = (document.getElementById('staff-search').value || '').toLowerCase();
+    const sort  = document.getElementById('staff-sort').value;
+    const rows  = Array.from(document.querySelectorAll('#staff-tbody tr[data-id]'));
+
+    rows.forEach(row => {
+        const name = (row.dataset.name || '').toLowerCase();
+        const code = (row.dataset.code || '').toLowerCase();
+        row.style.display = (name.includes(query) || code.includes(query)) ? '' : 'none';
+    });
+
+    // Sort visible rows
+    const tbody = document.getElementById('staff-tbody');
+    const visible = rows.filter(r => r.style.display !== 'none');
+    visible.sort((a, b) => {
+        if (sort === 'name') return a.dataset.name.localeCompare(b.dataset.name);
+        if (sort === 'role') return (a.dataset.role||'').localeCompare(b.dataset.role||'');
+        if (sort === 'code') return a.dataset.code.localeCompare(b.dataset.code);
+        return 0;
+    });
+    visible.forEach(r => tbody.appendChild(r));
+
+    // Empty state
+    let emptyRow = document.getElementById('search-empty-row');
+    if (!visible.length) {
+        if (!emptyRow) {
+            emptyRow = document.createElement('tr');
+            emptyRow.id = 'search-empty-row';
+            emptyRow.innerHTML = `<td colspan="5" style="text-align:center;padding:32px;color:var(--text-muted);">No staff match your search.</td>`;
+            tbody.appendChild(emptyRow);
+        }
+    } else if (emptyRow) emptyRow.remove();
+};
+</script>
+{% endblock %}

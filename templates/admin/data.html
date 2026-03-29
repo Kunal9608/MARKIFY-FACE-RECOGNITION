@@ -1,0 +1,133 @@
+{% extends "admin/base_admin.html" %}
+
+{% block title %}Attendance Data{% endblock %}
+{% block header %}Attendance Data &amp; Reports{% endblock %}
+
+{% block content %}
+<div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:24px; flex-wrap:wrap; gap:14px;">
+    <div style="display:flex; align-items:center; gap:10px;">
+        <input type="date" id="date-filter" class="form-control" style="width:auto;">
+        <button id="btn-filter" class="btn btn-primary" style="padding:12px 18px;">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="6" x2="20" y2="6"/><line x1="8" y1="12" x2="16" y2="12"/><line x1="11" y1="18" x2="13" y2="18"/></svg>
+            Filter
+        </button>
+    </div>
+    <div style="display:flex; gap:10px;">
+        <button id="btn-export-csv" class="btn btn-outline">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            Export CSV
+        </button>
+        <button id="btn-export-pdf" class="btn btn-primary">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+            Download PDF
+        </button>
+    </div>
+</div>
+
+<div class="table-wrapper" id="printable-area">
+    <table class="data-table">
+        <thead>
+            <tr>
+                <th>Date</th>
+                <th>Employee</th>
+                <th>Check-In Time</th>
+                <th>Status</th>
+                <th>Late By</th>
+                <th>Confidence</th>
+            </tr>
+        </thead>
+        <tbody id="att-tbody">
+            {% for i in range(5) %}
+            <tr class="skeleton-row">
+                <td><span></span></td>
+                <td><span style="width:70%;"></span></td>
+                <td><span style="width:60%;"></span></td>
+                <td><span style="width:80px;"></span></td>
+                <td><span style="width:60%;"></span></td>
+                <td><span style="width:50%;"></span></td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<style>
+    @media print {
+        .sidebar, .top-header, .btn, input, #btn-export-csv, #btn-print { display: none !important; }
+        .admin-layout { height: auto; display: block; }
+        .main-content { overflow: visible; }
+        .table-wrapper { box-shadow: none; border: 1px solid #ccc; }
+    }
+</style>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+    const todayStr = new Date().toISOString().split('T')[0];
+    document.getElementById('date-filter').value = todayStr;
+    loadData(todayStr);
+
+    document.getElementById('btn-filter').addEventListener('click', () => {
+        loadData(document.getElementById('date-filter').value);
+    });
+    document.getElementById('btn-export-csv').addEventListener('click', () => {
+        const date = document.getElementById('date-filter').value;
+        window.location.href = `/api/reports/csv?date=${date}`;
+    });
+    document.getElementById('btn-export-pdf').addEventListener('click', () => {
+        const date = document.getElementById('date-filter').value;
+        const btn  = document.getElementById('btn-export-pdf');
+        btn.disabled = true;
+        btn.innerHTML = `<svg style="animation:spin 1s linear infinite" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-6.219-8.56"/></svg> Generating...`;
+        window.location.href = `/api/reports/pdf?date=${date}`;
+        setTimeout(() => {
+            btn.disabled = false;
+            btn.innerHTML = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg> Download PDF`;
+        }, 3000);
+    });
+});
+
+async function loadData(date) {
+    const tbody = document.getElementById('att-tbody');
+    // Show skeleton while loading
+    tbody.innerHTML = `
+        <tr class="skeleton-row"><td><span></span></td><td><span style="width:70%;"></span></td><td><span style="width:60%;"></span></td><td><span style="width:80px;"></span></td><td><span style="width:60%;"></span></td><td><span style="width:50%;"></span></td></tr>
+        <tr class="skeleton-row"><td><span style="width:80%;"></span></td><td><span style="width:55%;"></span></td><td><span style="width:70%;"></span></td><td><span style="width:80px;"></span></td><td><span style="width:40%;"></span></td><td><span style="width:60%;"></span></td></tr>
+        <tr class="skeleton-row"><td><span style="width:90%;"></span></td><td><span style="width:65%;"></span></td><td><span style="width:65%;"></span></td><td><span style="width:80px;"></span></td><td><span style="width:50%;"></span></td><td><span style="width:45%;"></span></td></tr>`;
+
+    try {
+        const url = date ? `/api/attendance?date=${date}` : '/api/attendance';
+        const res  = await fetch(url);
+        const data = await res.json();
+
+        setTimeout(() => {
+            tbody.innerHTML = '';
+            if (!data.success || !data.data.length) {
+                tbody.innerHTML = `<tr><td colspan="6" style="text-align:center; padding:40px; color:var(--text-muted);">
+                    <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" style="opacity:0.3;display:block;margin:0 auto 12px;"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+                    No attendance records for this date.</td></tr>`;
+                return;
+            }
+
+            data.data.forEach(row => {
+                const statusClass = row.status === 'Present' ? 'success' : 'warning';
+                const conf = row.confidence ? (parseFloat(row.confidence) * 100).toFixed(1) + '%' : '—';
+                const lateDur = row.late_duration || '—';
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td style="font-size:0.85rem; color:var(--text-secondary);">${row.date}</td>
+                    <td><strong style="display:block;">${row.name}</strong><small style="color:var(--text-muted);">${row.employee_code}</small></td>
+                    <td style="font-weight:600; font-variant-numeric:tabular-nums;">${row.time}</td>
+                    <td><span class="badge ${statusClass}">${row.status}</span></td>
+                    <td style="color:var(--text-secondary); font-size:0.875rem;">${lateDur}</td>
+                    <td><strong style="color:var(--success);">${conf}</strong></td>`;
+                tbody.appendChild(tr);
+            });
+        }, 400);
+    } catch (e) {
+        tbody.innerHTML = `<tr><td colspan="6" style="text-align:center;padding:30px;color:var(--danger);">Failed to load data. Please try again.</td></tr>`;
+    }
+}
+</script>
+{% endblock %}

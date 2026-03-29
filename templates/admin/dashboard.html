@@ -1,0 +1,192 @@
+{% extends "admin/base_admin.html" %}
+
+{% block title %}Dashboard Overview{% endblock %}
+{% block header %}Dashboard Overview{% endblock %}
+
+{% block content %}
+<div class="stats-grid">
+    <div class="stat-card">
+        <div class="stat-icon icon-primary">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+        </div>
+        <div class="stat-info"><h3>Total Staff</h3>
+            <p id="stat-total" class="skeleton" style="width:80px;height:42px;border-radius:8px;">&nbsp;</p></div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-icon icon-success">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+        </div>
+        <div class="stat-info"><h3>Present Today</h3>
+            <p id="stat-present" class="skeleton" style="width:80px;height:42px;border-radius:8px;">&nbsp;</p></div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-icon icon-warning">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+        </div>
+        <div class="stat-info"><h3>Late Today</h3>
+            <p id="stat-late" class="skeleton" style="width:80px;height:42px;border-radius:8px;">&nbsp;</p></div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-icon icon-danger">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>
+        </div>
+        <div class="stat-info"><h3>Absent Today</h3>
+            <p id="stat-absent" class="skeleton" style="width:80px;height:42px;border-radius:8px;">&nbsp;</p></div>
+    </div>
+</div>
+
+<div class="dashboard-grid">
+    <div class="chart-container">
+        <h3><span class="section-dot blue"></span>Attendance Trend – Last 7 Days</h3>
+        <canvas id="trendChart" style="max-height:260px;"></canvas>
+    </div>
+    <div class="activity-container">
+        <h3 style="display:flex;justify-content:space-between;align-items:center;">
+            <span style="display:flex;align-items:center;gap:10px;"><span class="section-dot green"></span>Live Activity</span>
+            <span id="sync-indicator" style="display:inline-flex;align-items:center;gap:6px;font-size:0.75rem;color:var(--text-muted);font-weight:500;">
+                <span id="sync-dot" style="width:8px;height:8px;border-radius:50%;background:var(--success);display:inline-block;animation:ping 2s infinite;"></span>
+                Live
+            </span>
+        </h3>
+        <style>
+            @keyframes ping { 0%,100%{opacity:1;transform:scale(1);} 50%{opacity:0.4;transform:scale(1.3);} }
+        </style>
+        <ul id="activity-feed" class="activity-list">
+            {% for i in range(5) %}
+            <li class="activity-item">
+                <div class="act-left">
+                    <div class="act-avatar skeleton" style="width:36px;height:36px;">&nbsp;</div>
+                    <div>
+                        <div class="skeleton" style="width:100px;height:13px;border-radius:6px;margin-bottom:6px;">&nbsp;</div>
+                        <div class="skeleton" style="width:140px;height:11px;border-radius:6px;">&nbsp;</div>
+                    </div>
+                </div>
+                <span class="skeleton" style="width:60px;height:26px;border-radius:20px;">&nbsp;</span>
+            </li>
+            {% endfor %}
+        </ul>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+let trendChart     = null;
+let statsLoaded    = false;
+const REFRESH_MS   = 12000;
+
+document.addEventListener('DOMContentLoaded', async () => {
+    await loadAll();
+    setInterval(loadAll, REFRESH_MS);
+});
+
+async function loadAll() {
+    try {
+        const [r1, r2, r3] = await Promise.all([
+            fetch('/api/reports/dashboard'),
+            fetch('/api/reports/trend'),
+            fetch('/api/reports/activity')
+        ]);
+        const dStats = await r1.json();
+        const dTrend = await r2.json();
+        const dAct   = await r3.json();
+
+        if (dStats.success) updateStats(dStats.data);
+        if (dAct.success)   updateFeed(dAct.data);
+        if (!trendChart && dTrend.success && dTrend.data.length) buildChart(dTrend.data);
+
+        // Pulse the sync dot on each refresh
+        const dot = document.getElementById('sync-dot');
+        dot.style.background = 'var(--success)';
+    } catch(e) {
+        const dot = document.getElementById('sync-dot');
+        if (dot) { dot.style.background = 'var(--danger)'; }
+    }
+}
+
+function updateStats(d) {
+    const absent = Math.max(0, (d.total_staff||0) - (d.present||0));
+    setNum('stat-total',   d.total_staff);
+    setNum('stat-present', d.present);
+    setNum('stat-late',    d.late);
+    setNum('stat-absent',  absent);
+}
+
+function setNum(id, val) {
+    const el = document.getElementById(id);
+    if (!el) return;
+    const cur = parseInt(el.textContent) || 0;
+    const target = val !== undefined ? val : 0;
+    if (el.classList.contains('skeleton')) {
+        el.classList.remove('skeleton'); el.style = '';
+        animCounter(el, 0, target);
+    } else if (cur !== target) {
+        animCounter(el, cur, target);
+    }
+}
+
+function animCounter(el, from, to) {
+    const steps = 18;
+    const diff  = to - from;
+    const step  = diff / steps;
+    let i = 0;
+    const t = setInterval(() => {
+        i++;
+        const v = Math.round(from + step * i);
+        el.textContent = v;
+        if (i >= steps) { el.textContent = to; clearInterval(t); }
+    }, 35);
+}
+
+function updateFeed(data) {
+    const feed = document.getElementById('activity-feed');
+    feed.innerHTML = '';
+    if (!data.length) {
+        feed.innerHTML = '<li style="text-align:center;color:var(--text-muted);padding:24px;font-size:0.9rem;">No recent activity</li>';
+        return;
+    }
+    data.forEach(a => {
+        const initials = a.name.split(' ').map(w => w[0]).join('').substring(0, 2);
+        const li = document.createElement('li');
+        li.className = 'activity-item';
+        li.innerHTML = `
+            <div class="act-left">
+                <div class="act-avatar">${initials}</div>
+                <div class="act-info">
+                    <h4>${a.name}</h4>
+                    <p>${a.employee_code} · ${a.date} at ${a.time}</p>
+                </div>
+            </div>
+            <span class="badge-status ${a.status}">${a.status}</span>`;
+        feed.appendChild(li);
+    });
+}
+
+function buildChart(data) {
+    const isDark     = document.documentElement.getAttribute('data-theme') === 'dark';
+    const gridColor  = isDark ? 'rgba(255,255,255,0.05)' : 'rgba(0,0,0,0.04)';
+    const labelColor = isDark ? '#4a6080' : '#94a3b8';
+    const ctx = document.getElementById('trendChart').getContext('2d');
+    trendChart = new Chart(ctx, {
+        type: 'line',
+        data: {
+            labels: data.map(i => i.date.slice(5)),
+            datasets: [
+                { label:'Present', data: data.map(i=>i.present_count), borderColor:'#10b981', backgroundColor:'rgba(16,185,129,0.08)', borderWidth:2.5, tension:0.4, fill:true, pointBackgroundColor:'#10b981', pointRadius:4, pointHoverRadius:6 },
+                { label:'Late',    data: data.map(i=>i.late_count),    borderColor:'#f59e0b', backgroundColor:'rgba(245,158,11,0.05)',  borderWidth:2.5, tension:0.4, fill:true, pointBackgroundColor:'#f59e0b', pointRadius:4, pointHoverRadius:6 }
+            ]
+        },
+        options: {
+            responsive: true, maintainAspectRatio: true,
+            plugins: { legend: { position:'top', labels:{ usePointStyle:true, boxWidth:8, color:labelColor, font:{family:"'Plus Jakarta Sans',sans-serif",size:12,weight:600} } } },
+            scales: {
+                y: { beginAtZero:true, ticks:{color:labelColor,stepSize:1}, grid:{color:gridColor}, border:{dash:[4,4],color:'transparent'} },
+                x: { ticks:{color:labelColor}, grid:{display:false} }
+            },
+            interaction: { mode:'index', intersect:false }
+        }
+    });
+}
+</script>
+{% endblock %}
