@@ -4,9 +4,7 @@ from email.mime.multipart import MIMEMultipart
 import logging
 import time
 import os
-import urllib.request
-import urllib.parse
-import json
+
 
 logger = logging.getLogger('markify.email')
 
@@ -127,45 +125,6 @@ def send_attendance_alert(name, emp_id, date_str, time_str, recipient_email, con
             else:
                 logger.error(f"[Markify] Email permanently failed after {max_retries + 1} attempts: {e}")
 
-
-def send_sms_notification(name, emp_id, date_str, time_str, contact_number):
-    """
-    Sends a real-time SMS alert via Fast2SMS.
-    Called via FastAPI BackgroundTasks (non-blocking).
-    """
-    api_key = os.getenv("FAST2SMS_API_KEY")
-    if not api_key:
-        logger.warning("SMS not sent: FAST2SMS_API_KEY not configured in .env")
-        return
-
-    # Clean the contact number (ensure only digits, handle +91)
-    clean_number = "".join(filter(str.isdigit, contact_number))
-    if clean_number.startswith('91') and len(clean_number) > 10:
-        clean_number = clean_number[2:]
-
-    url = "https://www.fast2sms.com/dev/bulkV2"
-    sms_body = f"Markify AI: Hello {name} ({emp_id}), your attendance is marked for {date_str} at {time_str}."
-
-    data = urllib.parse.urlencode({
-        'route': 'q',
-        'message': sms_body,
-        'language': 'english',
-        'flash': 0,
-        'numbers': clean_number
-    }).encode('ascii')
-
-    req = urllib.request.Request(url, data=data)
-    req.add_header("authorization", api_key)
-
-    try:
-        with urllib.request.urlopen(req, timeout=10) as response:
-            res_data = json.loads(response.read().decode('utf-8'))
-            if res_data.get('return'):
-                logger.info(f"[Markify] SMS sent to {clean_number}: {res_data.get('message')}")
-            else:
-                logger.warning(f"[Markify] SMS API error for {clean_number}: {res_data.get('message')}")
-    except Exception as e:
-        logger.error(f"[Markify] SMS failed for {clean_number}: {str(e)}")
 
 
 def send_welcome_email(name, emp_id, role, dob, contact, email):

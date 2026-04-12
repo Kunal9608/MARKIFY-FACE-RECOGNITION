@@ -1,153 +1,147 @@
-# <p align="center">🤖 MarkifyAI</p>
-<p align="center"><b>Intelligent. Seamless. Secure.</b></p>
+# <p align="center">🤖 Markify AI</p>
+<p align="center"><b>Next-Generation Biometric Attendance & Security Intelligence</b></p>
 
 <p align="center">
-  <a href="https://github.com/Kunal9608/MARKIFY-FACE-RECOGNITION">
-    <img src="https://img.shields.io/badge/Status-Production--Ready-success?style=for-the-badge" alt="Status">
-  </a>
-  <img src="https://img.shields.io/badge/Python-3.10+-3776AB?style=for-the-badge&logo=python&logoColor=white" alt="Python">
+  <img src="https://img.shields.io/badge/Version-1.2.0--Stable-blue?style=for-the-badge" alt="Version">
+  <img src="https://img.shields.io/badge/Python-3.11-3776AB?style=for-the-badge&logo=python&logoColor=white" alt="Python">
   <img src="https://img.shields.io/badge/FastAPI-v0.104+-009688?style=for-the-badge&logo=fastapi&logoColor=white" alt="FastAPI">
-  <img src="https://img.shields.io/badge/License-MIT-yellow?style=for-the-badge" alt="License">
+  <img src="https://img.shields.io/badge/Security-Advanced-success?style=for-the-badge" alt="Security">
 </p>
 
 ---
 
-## 🚀 Why Markify?
+## 🏛️ Executive Summary
 
-Traditional attendance systems are prone to "buddy punching" and manual errors. **MarkifyAI** transforms this process using state-of-the-art **Facial Recognition** and **Anti-Spoofing** logic. 
+**Markify AI** is a state-of-the-art biometric attendance monitoring system designed for high-security environments and modern corporate infrastructures. By leveraging deep learning facial recognition and real-time liveness detection, Markify AI eliminates common vulnerabilities such as "buddy punching" and fraudulent check-ins via digital replicas.
 
-Designed for high-traffic environments, it provides a "set-and-forget" experience for administrators and a frictionless check-in for staff.
-
-### 💎 The Markify Advantage
-- **Zero Friction**: Move from "Identification" to "Logged" in under **800ms**.
-- **Bulletproof Security**: Built-in **Liveness Detection** stops photos and digital screens in their tracks.
-- **Actionable Insights**: Real-time dashboards provide HR teams with instant visibility into workforce trends.
+Engineered with a focus on **Premium User Experience** and **Data Integrity**, the platform provides administrators with actionable intelligence through a high-performance Glassmorphism-style dashboard.
 
 ---
 
-## ✨ Primary Features
+## ✨ Strategic Capabilities
 
-### 🏢 Intelligent Attendance Terminal
-*   **HOG-Based Recognition**: High-accuracy face detection and alignment.
-*   **Texture-Based Anti-Spoofing**: Prevents fraudulent attendance via 2D images.
-*   **Adaptive Enhancement**: Automatically adjusts for poor lighting and motion blur.
-*   **Auto-Deduplication**: Intelligent time-windowing to prevent double entries.
+### 🏢 Intelligent Proximity Terminal
+*   **Deep-Metric Recognition**: Utilizing HOG (Histogram of Oriented Gradients) for millisecond-latency face alignment and identification.
+*   **Anti-Spoofing Intelligence**: Advanced texture-based liveness detection that identifies and blocks 2D images, digital screens, and mobile displays.
+*   **Adaptive Illumination**: Dynamic image preprocessing to ensure high recognition confidence in varying lighting conditions.
+*   **Auto-Collision Prevention**: Intelligent time-windowing to prevent redundant attendance marking within identical sessions.
 
-### 📊 Administrative Command Center
-*   **Glassmorphism Dashboard**: A premium, data-driven UI for modern management.
-*   **Live Event Stream**: Watch attendance happen in real-time.
-*   **Staff Profiles**: Effortless employee onboarding with integrated face registration.
-*   **Granular Analytics**: Visualize peak arrival times and departmental performance.
+### 🛡️ Core Security Infrastructure
+*   **Session Guard (New)**: Automatic administrative timeout after **30 minutes of inactivity** to prevent unauthorized access on shared terminals.
+*   **Vectorized Privacy**: Facial data is stored exclusively as 128-dimensional mathematical encodings; no raw biological images are persisted.
+*   **Non-Blocking Notifications**: High-speed, professional HTML email alerts triggered instantly upon successful check-in via background tasks.
 
-### 📧 Enterprise Reporting
-*   **Instant Notifications**: Automated alerts via Email & SMS on arrival.
-*   **One-Click Reports**: Generate branded PDF or CSV sheets instantly.
-*   **Full Audit Logs**: Complete transparency for all administrative actions.
+### 📊 Administrative Intelligence
+*   **Glassmorphism Command Center**: A data-driven, aesthetic interface for real-time workforce monitoring.
+*   **Granular Analytics**: Visualize peak arrival trends, departmental performance, and audit trails.
+*   **Onboarding Engine**: Simplified staff registration with integrated biometric capture and automatic profile generation.
 
 ---
 
 ## 🛠️ Technology Stack
 
-| Ecosystem | Component | Icon |
+| Pillar | Technology | Role |
 | :--- | :--- | :--- |
-| **Core API** | FastAPI / Uvicorn | ![FastAPI](https://img.shields.io/badge/-FastAPI-009688?style=flat-square&logo=fastapi&logoColor=white) |
-| **Vision Engine** | OpenCV / Dlib / face_recognition | ![OpenCV](https://img.shields.io/badge/-OpenCV-5C3EE8?style=flat-square&logo=opencv&logoColor=white) |
-| **Data Layer** | SQLite / aiosqlite | ![SQLite](https://img.shields.io/badge/-SQLite-003B57?style=flat-square&logo=sqlite&logoColor=white) |
-| **Interface** | Jinja2 / Vanilla CSS / Glassmorphism | ![CSS3](https://img.shields.io/badge/-CSS3-1572B6?style=flat-square&logo=css3&logoColor=white) |
-| **Security** | JWT / Session Store / bcrypt | ![JWT](https://img.shields.io/badge/-JWT-black?style=flat-square&logo=JSON%20web%20tokens) |
+| **Backend Architecture** | FastAPI (Python) | High-concurrency async operations and API management. |
+| **Vision Core** | face_recognition / Dlib | Deep learning metric-learning for face identification. |
+| **Persistence Layer** | SQLite (aiosqlite) | Vector-ready, non-blocking asynchronous data storage. |
+| **Interface Design** | Jinja2 / Vanilla CSS | Precision Glassmorphism and specialized UI micro-animations. |
+| **Session Security** | SessionMiddleware / JWT | Encrypted session handling and secure state management. |
 
 ---
 
-## 🏗️ Architecture
+## 🏗️ System Architecture
 
 ```mermaid
-graph LR
-    subgraph "Terminal Layer"
-    User((Staff)) --> Kiosk[Attendance Terminal]
+graph TD
+    subgraph "Capture Layer"
+    U((Staff Member)) --> K[Attendance Kiosk]
     end
 
-    subgraph "Logic Layer"
-    Kiosk --> RE[Face Recognition]
-    RE --> LD{Liveness?}
+    subgraph "Inference Layer"
+    K --> RE[Face Recognition Engine]
+    RE --> LD{Liveness Detection}
     end
 
-    subgraph "Data Layer"
-    LD -- Success --> DB[(SQLite DB)]
-    DB --> NS[Notification Engine]
+    subgraph "Data & Alerts"
+    LD -- Verified --> DB[(Secured SQLite)]
+    DB --> NE[Email Notification Service]
     end
 
-    subgraph "Management Layer"
-    Admin((Manager)) --> Dash[Admin Dashboard]
-    Dash --> DB
+    subgraph "Control Plane"
+    A((Admin)) --> D[Management Dashboard]
+    D -- Monitoring --> DB
+    D -- Auto-Logout --> A
     end
 
-    style Kiosk fill:#009688,color:#fff
-    style Dash fill:#1572B6,color:#fff
-    style DB fill:#003B57,color:#fff
+    style K fill:#2563eb,color:#fff
+    style D fill:#1e3a8a,color:#fff
+    style DB fill:#0f172a,color:#fff
 ```
 
 ---
 
-## ⚡ Quick Start Guide
+## ⚡ Deployment Guide
 
 ### 📋 Prerequisites
 
 > [!IMPORTANT]
-> To compile `dlib`, ensure you have **C++ Build Tools** installed on your system. 
+> **Requirement**: This project specifically requires **Python 3.11**. Ensure your environment matches this version to maintain compatibility with the core vision libraries and async handlers.
+
+*   **C++ Build Tools**: Required for compiling the `Dlib` vision engine.
+*   **Gmail App Password**: For enabling automated enterprise email alerts.
 
 ### ⚙️ Installation
 
-1.  **Clone the Source**
+1.  **Initialize Repository**
     ```bash
     git clone https://github.com/Kunal9608/MARKIFY-FACE-RECOGNITION.git
     cd MARKIFY-FACE-RECOGNITION
     ```
 
-2.  **Environment Setup**
+2.  **Environment Preparation (Python 3.11)**
     ```bash
     python -m venv venv
     venv\Scripts\activate  # Windows
     # source venv/bin/activate  # Linux/Mac
+    pip install --upgrade pip
     pip install -r requirements.txt
     ```
 
-3.  **Configure Your Secret Keys**
-    Create a `.env` in the root and add your credentials:
+3.  **Security Configuration**
+    Create a `.env` file in the root directory:
     ```env
-    ADMIN_SECRET_KEY=my_secret_key
-    KIOSK_SECRET_KEY=my_terminal_key
-    # (Optional) SMS/Email Config
-    FAST2SMS_API_KEY=...
-    EMAIL_SENDER=...
+    ADMIN_SECRET_KEY=your_secure_admin_key
+    KIOSK_SECRET_KEY=your_secure_terminal_key
+    
+    # Email configuration
+    EMAIL_SENDER=your-email@gmail.com
+    EMAIL_APP_PASSWORD=your-16-digit-app-password
+    EMAIL_FROM_NAME=Markify AI Notifications
     ```
 
 ---
 
-## 🚥 Running Markify
+## 🚀 Execution
 
-Run these services in separate terminal windows for a complete setup:
+The system operates as a distributed service. Launch these modules in separate terminal instances:
 
-### 1. Management Console
+### 1. Management Ecosystem (Admin)
 ```bash
 python app.py
 ```
-👉 Access at: `http://localhost:3000`
+👉 Access: `http://localhost:3000`
 
-### 2. Kiosk Terminal
+### 2. Biometric Kiosk (Terminal)
 ```bash
 python main.py
 ```
-👉 Access at: `http://localhost:3001`
-
----
-
-## 🛡️ Security & Compliance
-- **Data Privacy**: Face encodings are stored as mathematical 128-d vectors, not image files.
-- **Session Integrity**: Role-based access control with secure JWT session handling.
-- **Antispy**: Automated diagnostic tools to ensure connectivity to critical services.
+👉 Access: `http://localhost:3001`
 
 ---
 
 <p align="center">
-  <b>Designed with excellence by Kunal & the Markify Team.</b>
+  <b>Architected for excellence by Kunal Dixit & the Markify Engineering Team.</b>
+  <br>
+  © 2026 Markify AI. All Rights Reserved.
 </p>

@@ -74,7 +74,7 @@ class AttendanceService:
 
         # 9. Send Real-Time Notifications (Non-Blocking)
         try:
-            from services.notification_service import send_attendance_alert, send_sms_notification
+            from services.notification_service import send_attendance_alert
             staff_data = await StaffModel.get_staff_by_id(best_match_id)
             if staff_data:
                 # Email Alert
@@ -89,14 +89,7 @@ class AttendanceService:
                     confidence=f"{highest_conf*100:.1f}%",
                     late_duration=late_duration
                 )
-                # SMS Alert
-                background_tasks.add_task(
-                    send_sms_notification,
-                    staff_data.get('name', 'Staff'),
-                    staff_data.get('employee_code', best_match_code),
-                    date_str, time_str,
-                    staff_data.get('contact')
-                )
+
         except Exception:
             pass
 

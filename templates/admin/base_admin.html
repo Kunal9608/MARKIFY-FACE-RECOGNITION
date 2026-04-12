@@ -113,10 +113,41 @@
     tick();
     setInterval(tick, 1000);
 
-    // Logout
+    // Inactivity Tracker (Auto Logout)
+    let inactivityTimer;
+    const INACTIVITY_LIMIT = 30 * 60 * 1000; // 30 Minutes
+
+    function resetInactivityTimer() {
+        clearTimeout(inactivityTimer);
+        inactivityTimer = setTimeout(autoLogout, INACTIVITY_LIMIT);
+    }
+
+    async function autoLogout() {
+        console.log("Inactivity detected. Logging out...");
+        await performLogout();
+    }
+
+    async function performLogout() {
+        try {
+            await fetch('/api/logout', { method: 'POST' });
+            window.location.href = '/login?reason=inactivity';
+        } catch (e) {
+            window.location.href = '/login';
+        }
+    }
+
+    // Events to track activity
+    const activityEvents = ['mousemove', 'mousedown', 'keypress', 'scroll', 'touchstart'];
+    activityEvents.forEach(evt => {
+        document.addEventListener(evt, resetInactivityTimer, true);
+    });
+
+    // Initial start
+    resetInactivityTimer();
+
+    // Logout Button
     document.getElementById('btn-logout').addEventListener('click', async () => {
-        await fetch('/api/logout', { method: 'POST' });
-        window.location.href = '/login';
+        await performLogout();
     });
 </script>
 {% block scripts %}{% endblock %}

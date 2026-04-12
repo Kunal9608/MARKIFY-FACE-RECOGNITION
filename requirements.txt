@@ -10,3 +10,5 @@ dlib
 cmake
 python-dotenv
 reportlab
+jinja2
+werkzeug
