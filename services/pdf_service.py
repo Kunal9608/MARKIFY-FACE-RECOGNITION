@@ -33,7 +33,7 @@ def _page_header_footer(canvas_obj, doc):
 
     canvas_obj.setFillColor(WHITE)
     canvas_obj.setFont('Helvetica-Bold', 16)
-    canvas_obj.drawString(20*mm, H - 16*mm, 'MARKIFY AI')
+    canvas_obj.drawString(20*mm, H - 16*mm, 'FACE ATTENDANCE SYSTEM')
     canvas_obj.setFont('Helvetica', 9)
     canvas_obj.drawString(20*mm, H - 23*mm, 'AI-Powered Smart Attendance Monitoring System')
 
@@ -51,7 +51,7 @@ def _page_header_footer(canvas_obj, doc):
 
     canvas_obj.setFillColor(TEXT_MUTED)
     canvas_obj.setFont('Helvetica', 7.5)
-    canvas_obj.drawString(20*mm, 5*mm, '© 2026 Markify AI  ·  Confidential Attendance Report  ·  Do not distribute')
+    canvas_obj.drawString(20*mm, 5*mm, '© 2026 Face Attendance System  ·  Confidential Attendance Report  ·  Do not distribute')
 
     canvas_obj.restoreState()
 

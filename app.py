@@ -16,7 +16,7 @@ load_dotenv()
 logging.basicConfig(level=logging.INFO, format='[%(asctime)s] %(name)s %(levelname)s: %(message)s')
 
 app = FastAPI()
-app.add_middleware(SessionMiddleware, secret_key=os.getenv('ADMIN_SECRET_KEY', 'markify_admin_super_secret'), max_age=1800)
+app.add_middleware(SessionMiddleware, secret_key=os.getenv('ADMIN_SECRET_KEY', 'face_attendance_admin_super_secret'), max_age=1800)
 
 app.mount("/static", StaticFiles(directory="static"), name="static")
 templates = Jinja2Templates(directory="templates")
@@ -96,7 +96,7 @@ app.include_router(attendance_router)
 if __name__ == '__main__':
     import uvicorn
     print("\n" + "="*50)
-    print("🚀 MARKIFY AI - ADMIN DASHBOARD")
+    print("🚀 FACE ATTENDANCE SYSTEM - ADMIN DASHBOARD")
     print("🔗 PREVIEW LINK: http://localhost:3000")
     print("="*50 + "\n")
     uvicorn.run(app, host='0.0.0.0', port=3000)

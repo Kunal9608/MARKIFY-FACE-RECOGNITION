@@ -1,4 +1,4 @@
-# <p align="center">🤖 Markify AI</p>
+# <p align="center">🤖 AI-Based Face Recognition Attendance System with Admin Dashboard</p>
 <p align="center"><b>Next-Generation Biometric Attendance & Security Intelligence</b></p>
 
 <p align="center">
@@ -12,7 +12,7 @@
 
 ## 🏛️ Executive Summary
 
-**Markify AI** is a state-of-the-art biometric attendance monitoring system designed for high-security environments and modern corporate infrastructures. By leveraging deep learning facial recognition and real-time liveness detection, Markify AI eliminates common vulnerabilities such as "buddy punching" and fraudulent check-ins via digital replicas.
+**AI-Based Face Recognition Attendance System** is a state-of-the-art biometric attendance monitoring system designed for high-security environments and modern corporate infrastructures. By leveraging deep learning facial recognition and real-time liveness detection, the system eliminates common vulnerabilities such as "buddy punching" and fraudulent check-ins via digital replicas.
 
 Engineered with a focus on **Premium User Experience** and **Data Integrity**, the platform provides administrators with actionable intelligence through a high-performance Glassmorphism-style dashboard.
 
@@ -95,8 +95,8 @@ graph TD
 
 1.  **Initialize Repository**
     ```bash
-    git clone https://github.com/Kunal9608/MARKIFY-FACE-RECOGNITION.git
-    cd MARKIFY-FACE-RECOGNITION
+    git clone https://github.com/Kunal9608/face-recognition-attendance-system.git
+    cd face-recognition-attendance-system
     ```
 
 2.  **Environment Preparation (Python 3.11)**
@@ -117,7 +117,7 @@ graph TD
     # Email configuration
     EMAIL_SENDER=your-email@gmail.com
     EMAIL_APP_PASSWORD=your-16-digit-app-password
-    EMAIL_FROM_NAME=Markify AI Notifications
+    EMAIL_FROM_NAME=Face Attendance System Notifications
     ```
 
 ---
@@ -141,7 +141,7 @@ python main.py
 ---
 
 <p align="center">
-  <b>Architected for excellence by Kunal Dixit & the Markify Engineering Team.</b>
+  <b>Architected for excellence by Kunal Dixit & the Engineering Team.</b>
   <br>
-  © 2026 Markify AI. All Rights Reserved.
+  © 2026 AI-Based Face Recognition Attendance System. All Rights Reserved.
 </p>

@@ -36,7 +36,7 @@ app.include_router(settings_router)
 if __name__ == '__main__':
     import uvicorn
     print("\n" + "="*50)
-    print("🚀 MARKIFY AI - ATTENDANCE KIOSK")
+    print("🚀 FACE ATTENDANCE SYSTEM - KIOSK TERMINAL")
     print("🔗 PREVIEW LINK: http://localhost:3001")
     print("="*50 + "\n")
     uvicorn.run(app, host='0.0.0.0', port=3001)

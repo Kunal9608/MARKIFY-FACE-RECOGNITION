@@ -6,7 +6,7 @@ import time
 import os
 
 
-logger = logging.getLogger('markify.email')
+logger = logging.getLogger('face_attendance.email')
 
 
 def send_attendance_alert(name, emp_id, date_str, time_str, recipient_email, contact_number,
@@ -17,7 +17,7 @@ def send_attendance_alert(name, emp_id, date_str, time_str, recipient_email, con
     """
     sender_email = os.getenv("EMAIL_SENDER", "kunaldixit.2995@gmail.com")
     app_password  = os.getenv("EMAIL_APP_PASSWORD", "")
-    from_name     = os.getenv("EMAIL_FROM_NAME", "Markify AI")
+    from_name     = os.getenv("EMAIL_FROM_NAME", "Face Attendance System")
 
     if not app_password:
         logger.warning("Email not sent: EMAIL_APP_PASSWORD not configured in .env")
@@ -39,7 +39,7 @@ def send_attendance_alert(name, emp_id, date_str, time_str, recipient_email, con
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Attendance Confirmation – Markify AI</title>
+    <title>Attendance Confirmation – Face Attendance System</title>
 </head>
 <body style="margin:0;padding:0;background-color:#f1f5f9;font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;">
     <table width="100%" cellpadding="0" cellspacing="0" style="padding:40px 20px;">
@@ -47,14 +47,14 @@ def send_attendance_alert(name, emp_id, date_str, time_str, recipient_email, con
             <table width="600" cellpadding="0" cellspacing="0" style="background:#ffffff;border-radius:16px;overflow:hidden;box-shadow:0 4px 24px rgba(0,0,0,0.08);">
                 <tr>
                     <td style="background:linear-gradient(135deg,#1e3a8a,#2563eb,#3b82f6);padding:36px 40px;text-align:center;">
-                        <p style="margin:0;color:rgba(255,255,255,0.7);font-size:12px;letter-spacing:3px;text-transform:uppercase;font-weight:600;">MARKIFY AI</p>
+                        <p style="margin:0;color:rgba(255,255,255,0.7);font-size:12px;letter-spacing:3px;text-transform:uppercase;font-weight:600;">FACE ATTENDANCE SYSTEM</p>
                         <h1 style="margin:10px 0 0;color:#fff;font-size:26px;font-weight:700;">Attendance Confirmed {status_dot}</h1>
                     </td>
                 </tr>
                 <tr>
                     <td style="padding:36px 40px;">
                         <p style="margin:0 0 8px;color:#374151;font-size:16px;">Hello, <strong style="color:#111827;">{name}</strong></p>
-                        <p style="margin:0 0 28px;color:#6b7280;font-size:14px;line-height:1.6;">Your attendance has been successfully recorded by the Markify AI biometric system.</p>
+                        <p style="margin:0 0 28px;color:#6b7280;font-size:14px;line-height:1.6;">Your attendance has been successfully recorded by the Face Attendance System.</p>
                         <table width="100%" cellpadding="0" cellspacing="0" style="border:1px solid #e5e7eb;border-radius:12px;overflow:hidden;margin-bottom:28px;">
                             <tr style="background:#f8fafc;">
                                 <td style="padding:12px 16px;font-weight:700;color:#374151;font-size:13px;text-transform:uppercase;letter-spacing:0.5px;">Detail</td>
@@ -91,7 +91,7 @@ def send_attendance_alert(name, emp_id, date_str, time_str, recipient_email, con
                 </tr>
                 <tr>
                     <td style="background:#f8fafc;padding:20px 40px;border-top:1px solid #e5e7eb;text-align:center;">
-                        <p style="margin:0;color:#9ca3af;font-size:12px;">© 2026 Markify AI. All rights reserved.</p>
+                        <p style="margin:0;color:#9ca3af;font-size:12px;">© 2026 Face Attendance System. All rights reserved.</p>
                     </td>
                 </tr>
             </table>
@@ -116,14 +116,14 @@ def send_attendance_alert(name, emp_id, date_str, time_str, recipient_email, con
             server.login(sender_email, app_password)
             server.send_message(msg)
             server.quit()
-            logger.info(f"[Markify] Email sent to {recipient_email or sender_email} (attempt {attempt})")
+            logger.info(f"[FaceAttendance] Email sent to {recipient_email or sender_email} (attempt {attempt})")
             return
         except Exception as e:
-            logger.warning(f"[Markify] Email attempt {attempt} failed: {e}")
+            logger.warning(f"[FaceAttendance] Email attempt {attempt} failed: {e}")
             if attempt <= max_retries:
                 time.sleep(3)
             else:
-                logger.error(f"[Markify] Email permanently failed after {max_retries + 1} attempts: {e}")
+                logger.error(f"[FaceAttendance] Email permanently failed after {max_retries + 1} attempts: {e}")
 
 
 
@@ -134,7 +134,7 @@ def send_welcome_email(name, emp_id, role, dob, contact, email):
     """
     sender_email = os.getenv("EMAIL_SENDER", "kunaldixit.2995@gmail.com")
     app_password  = os.getenv("EMAIL_APP_PASSWORD", "")
-    from_name     = os.getenv("EMAIL_FROM_NAME", "Markify AI")
+    from_name     = os.getenv("EMAIL_FROM_NAME", "Face Attendance System")
 
     if not app_password:
         logger.warning("Welcome email not sent: EMAIL_APP_PASSWORD not configured in .env")
@@ -150,7 +150,7 @@ def send_welcome_email(name, emp_id, role, dob, contact, email):
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Welcome to Markify AI</title>
+    <title>Welcome to Face Attendance System</title>
 </head>
 <body style="margin:0;padding:0;background-color:#f1f5f9;font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;">
     <table width="100%" cellpadding="0" cellspacing="0" style="padding:40px 20px;">
@@ -160,7 +160,7 @@ def send_welcome_email(name, emp_id, role, dob, contact, email):
                 <!-- Header -->
                 <tr>
                     <td style="background:linear-gradient(135deg,#1e3a8a,#2563eb,#3b82f6);padding:40px;text-align:center;">
-                        <p style="margin:0 0 6px;color:rgba(255,255,255,0.7);font-size:11px;letter-spacing:3px;text-transform:uppercase;font-weight:700;">MARKIFY AI</p>
+                        <p style="margin:0 0 6px;color:rgba(255,255,255,0.7);font-size:11px;letter-spacing:3px;text-transform:uppercase;font-weight:700;">FACE ATTENDANCE SYSTEM</p>
                         <h1 style="margin:0 0 8px;color:#ffffff;font-size:28px;font-weight:800;">Welcome Aboard! 🎉</h1>
                         <p style="margin:0;color:rgba(255,255,255,0.8);font-size:14px;">Your account has been created successfully.</p>
                     </td>
@@ -171,7 +171,7 @@ def send_welcome_email(name, emp_id, role, dob, contact, email):
                     <td style="padding:36px 40px 0;">
                         <p style="margin:0 0 6px;color:#374151;font-size:16px;">Hello, <strong style="color:#1e3a8a;">{name}</strong> 👋</p>
                         <p style="margin:0;color:#6b7280;font-size:14px;line-height:1.7;">
-                            You have been successfully registered on the <strong>Markify AI</strong> Smart Attendance Monitoring System.
+                            You have been successfully registered on the <strong>Face Attendance System</strong>.
                             Please find your registration details below. Keep this email safe for future reference.
                         </p>
                     </td>
@@ -244,7 +244,7 @@ def send_welcome_email(name, emp_id, role, dob, contact, email):
                 <!-- Footer -->
                 <tr>
                     <td style="background:#f8fafc;padding:20px 40px;border-top:1px solid #e5e7eb;text-align:center;">
-                        <p style="margin:0;color:#9ca3af;font-size:12px;">© 2026 Markify AI · All rights reserved.</p>
+                        <p style="margin:0;color:#9ca3af;font-size:12px;">© 2026 Face Attendance System · All rights reserved.</p>
                     </td>
                 </tr>
 
@@ -257,7 +257,7 @@ def send_welcome_email(name, emp_id, role, dob, contact, email):
     msg = MIMEMultipart('alternative')
     msg['From']    = f'{from_name} <{sender_email}>'
     msg['To']      = recipient
-    msg['Subject'] = f"🎉 Welcome to Markify AI – Registration Confirmed, {name}!"
+    msg['Subject'] = f"🎉 Welcome to Face Attendance System – Registration Confirmed, {name}!"
     msg.attach(MIMEText(html_body, 'html'))
 
     max_retries = 2
@@ -267,11 +267,11 @@ def send_welcome_email(name, emp_id, role, dob, contact, email):
             server.ehlo(); server.starttls()
             server.login(sender_email, app_password)
             server.send_message(msg); server.quit()
-            logger.info(f"[Markify] Welcome email sent to {recipient} (attempt {attempt})")
+            logger.info(f"[FaceAttendance] Welcome email sent to {recipient} (attempt {attempt})")
             return
         except Exception as e:
-            logger.warning(f"[Markify] Welcome email attempt {attempt} failed: {e}")
+            logger.warning(f"[FaceAttendance] Welcome email attempt {attempt} failed: {e}")
             if attempt <= max_retries:
                 time.sleep(3)
             else:
-                logger.error(f"[Markify] Welcome email permanently failed: {e}")
+                logger.error(f"[FaceAttendance] Welcome email permanently failed: {e}")
