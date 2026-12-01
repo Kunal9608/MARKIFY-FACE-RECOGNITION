@@ -1,34 +1,16 @@
 import subprocess
 import sys
 
+
 def main():
-    processes = []
-
+    proc = subprocess.Popen([sys.executable, "main.py"])
     try:
-        # Start main.py
-        processes.append(
-            subprocess.Popen([sys.executable, "main.py"])
-        )
-
-        # Start app.py
-        processes.append(
-            subprocess.Popen([sys.executable, "app.py"])
-        )
-
-        print("main.py and app.py are running...")
-
-        # Wait for both processes
-        for process in processes:
-            process.wait()
-
+        proc.wait()
     except KeyboardInterrupt:
-        print("\nStopping both processes...")
+        print("\nStopping Markify...")
+        proc.terminate()
+        proc.wait()
 
-        for process in processes:
-            process.terminate()
-
-        for process in processes:
-            process.wait()
 
 if __name__ == "__main__":
     main()
