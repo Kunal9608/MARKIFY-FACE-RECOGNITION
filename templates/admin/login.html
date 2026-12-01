@@ -3,64 +3,86 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>FaceAttendance – Admin Login</title>
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Outfit:wght@600;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="{{ url_for('static', path='css/global.css') }}">
+    <title>Markify – Admin Access</title>
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%231558C9'/%3E%3Cpath d='M9 22V10l7 6 7-6v12' fill='none' stroke='%23D4FF24' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='16' cy='22' r='1.75' fill='%23D4FF24'/%3E%3C/svg%3E">
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', path='css/global.css') }}?v=3.2">
     <script src="{{ url_for('static', path='js/security.js') }}" defer></script>
+    <script src="{{ url_for('static', path='js/button_fx.js') }}?v=3.2" defer></script>
     <style>
         body { user-select: none; -webkit-user-select: none; }
 
         .login-page {
             min-height: 100vh;
-            display: flex; align-items: center; justify-content: center;
+            display: flex;
+            align-items: center;
+            justify-content: center;
             background-color: var(--bg-main);
-            position: relative; overflow: hidden; padding: 24px;
-        }
-        /* Ambient orbs */
-        .login-page::before {
-            content: ''; position: fixed; top: -15%; left: -10%;
-            width: 700px; height: 700px;
-            background: radial-gradient(circle, rgba(37,99,235,0.07) 0%, transparent 65%);
-            pointer-events: none;
-        }
-        .login-page::after {
-            content: ''; position: fixed; bottom: -15%; right: -10%;
-            width: 600px; height: 600px;
-            background: radial-gradient(circle, rgba(139,92,246,0.06) 0%, transparent 65%);
-            pointer-events: none;
+            background-image:
+                radial-gradient(circle at 18% 18%, rgba(21, 88, 201, 0.24) 0%, transparent 45%),
+                radial-gradient(circle at 82% 84%, rgba(212, 255, 36, 0.14) 0%, transparent 42%),
+                linear-gradient(rgba(21, 88, 201, 0.04) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(21, 88, 201, 0.04) 1px, transparent 1px);
+            background-size: 100% 100%, 100% 100%, 44px 44px, 44px 44px;
+            position: relative;
+            overflow: hidden;
+            padding: 24px;
         }
 
         .login-card {
             background: var(--bg-surface);
-            border: 1px solid var(--border);
+            border: 1px solid var(--border-hover);
             border-radius: var(--radius-xl);
-            padding: 48px 44px;
-            width: 100%; max-width: 420px;
-            box-shadow: var(--shadow-xl), 0 0 0 1px rgba(255,255,255,0.02) inset;
-            position: relative; z-index: 1;
-            animation: cardIn 0.5s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+            padding: 44px 40px;
+            width: 100%;
+            max-width: 430px;
+            box-shadow: var(--shadow-xl);
+            position: relative;
+            z-index: 1;
+            overflow: hidden;
         }
-        @keyframes cardIn { from { opacity: 0; transform: translateY(20px) scale(0.97); } to { opacity: 1; transform: translateY(0) scale(1); } }
 
-        /* Top glow line */
         .login-card::before {
-            content: ''; position: absolute; top: 0; left: 20%; right: 20%; height: 1px;
-            background: linear-gradient(90deg, transparent, var(--primary), transparent);
-            opacity: 0.7; border-radius: 1px;
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, var(--secondary), var(--primary));
         }
+
+        .login-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            margin: 0 auto 18px;
+            padding: 5px 14px;
+            border-radius: 999px;
+            background: var(--secondary-glow);
+            border: 1px solid rgba(21, 88, 201, 0.45);
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.68rem;
+            font-weight: 700;
+            letter-spacing: 0.14em;
+            text-transform: uppercase;
+            color: #7eb2ff;
+        }
+        [data-theme="light"] .login-badge { color: #1558C9; }
+
+        .login-header { text-align: center; margin-bottom: 32px; }
 
         .login-brand {
-            font-family: 'Outfit', sans-serif;
-            font-size: 2.2rem; font-weight: 800; letter-spacing: -1px;
-            color: var(--text-primary); text-align: center;
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 2.15rem;
+            font-weight: 800;
+            letter-spacing: -0.04em;
+            color: var(--text-primary);
             margin-bottom: 6px;
         }
         .login-brand span { color: var(--primary); }
         .login-subtitle {
-            text-align: center; color: var(--text-muted);
-            font-size: 0.8rem; letter-spacing: 2px;
-            text-transform: uppercase; font-weight: 600;
-            margin-bottom: 36px;
+            color: var(--text-secondary);
+            font-size: 0.85rem;
+            font-weight: 500;
         }
 
         .pw-container { position: relative; }
@@ -68,22 +90,29 @@
         .pw-toggle {
             position: absolute; right: 14px; top: 50%; transform: translateY(-50%);
             cursor: pointer; color: var(--text-muted);
-            display: flex; align-items: center; opacity: 0.7;
-            transition: opacity 0.2s; user-select: none;
+            display: flex; align-items: center;
+            transition: color 0.2s; user-select: none;
         }
-        .pw-toggle:hover { opacity: 1; }
+        .pw-toggle:hover { color: var(--primary); }
 
         .login-footer {
-            text-align: center; margin-top: 24px;
-            font-size: 0.78rem; color: var(--text-muted);
+            text-align: center;
+            margin-top: 24px;
+            font-size: 0.75rem;
+            color: var(--text-muted);
         }
     </style>
 </head>
 <body>
     <div class="login-page">
         <div class="login-card">
-            <div class="login-brand">FACE<span>ATTENDANCE</span></div>
-            <div class="login-subtitle">Secure Admin Access</div>
+            <div class="login-header">
+                <div style="width:44px;height:44px;border-radius:12px;background:var(--primary);color:var(--primary-ink);display:inline-flex;align-items:center;justify-content:center;margin:0 auto 14px;">
+                    <svg width="24" height="24" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M8 23V9l8 7 8-7v14"/><circle cx="16" cy="23" r="1.75" fill="currentColor" stroke="none"/></svg>
+                </div>
+                <div class="login-brand">MARKIFY<span>.AI</span></div>
+                <div class="login-subtitle">Admin Portal · Sign in to manage attendance &amp; staff</div>
+            </div>
 
             <form id="login-form" autocomplete="off">
                 <div class="form-group">
@@ -99,11 +128,11 @@
                         </span>
                     </div>
                 </div>
-                <button type="submit" id="btn-login" class="btn btn-primary" style="width:100%; padding:14px; margin-top:8px; font-size:1rem;">
+                <button type="submit" id="btn-login" class="btn btn-primary" style="width:100%; padding:14px; margin-top:8px; font-size:0.98rem;">
                     Sign In
                 </button>
             </form>
-            <div class="login-footer">© 2026 AI-Based Face Recognition Attendance System. All rights reserved.</div>
+            <div class="login-footer">© 2026 Markify Biometric Attendance System</div>
         </div>
     </div>
 
@@ -121,7 +150,6 @@
             setTimeout(() => { toast.style.animation='toastFadeOut 0.4s forwards'; setTimeout(()=>toast.remove(),400); }, 4200);
         };
 
-        // Password toggle
         const pwInput = document.getElementById('password');
         document.getElementById('toggle-pw').addEventListener('click', () => {
             const isHidden = pwInput.type === 'password';
@@ -131,7 +159,6 @@
                 : '<path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>';
         });
 
-        // Login form
         document.getElementById('login-form').addEventListener('submit', async (e) => {
             e.preventDefault();
             const btn = document.getElementById('btn-login');

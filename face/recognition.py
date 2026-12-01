@@ -1,5 +1,8 @@
 import cv2
-import face_recognition
+try:
+    import face_recognition
+except ImportError:
+    from face import fr_engine as face_recognition
 import numpy as np
 import base64
 

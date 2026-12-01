@@ -44,13 +44,10 @@
         <h3 style="display:flex;justify-content:space-between;align-items:center;">
             <span style="display:flex;align-items:center;gap:10px;"><span class="section-dot green"></span>Live Activity</span>
             <span id="sync-indicator" style="display:inline-flex;align-items:center;gap:6px;font-size:0.75rem;color:var(--text-muted);font-weight:500;">
-                <span id="sync-dot" style="width:8px;height:8px;border-radius:50%;background:var(--success);display:inline-block;animation:ping 2s infinite;"></span>
+                <span id="sync-dot" style="width:8px;height:8px;border-radius:50%;background:var(--success);display:inline-block;"></span>
                 Live
             </span>
         </h3>
-        <style>
-            @keyframes ping { 0%,100%{opacity:1;transform:scale(1);} 50%{opacity:0.4;transform:scale(1.3);} }
-        </style>
         <ul id="activity-feed" class="activity-list">
             {% for i in range(5) %}
             <li class="activity-item">
@@ -164,17 +161,21 @@ function updateFeed(data) {
 }
 
 function buildChart(data) {
-    const isDark     = document.documentElement.getAttribute('data-theme') === 'dark';
-    const gridColor  = isDark ? 'rgba(255,255,255,0.05)' : 'rgba(0,0,0,0.04)';
-    const labelColor = isDark ? '#4a6080' : '#94a3b8';
+    const isDark     = document.documentElement.getAttribute('data-theme') !== 'light';
+    const gridColor  = isDark ? 'rgba(255,255,255,0.06)' : 'rgba(3,4,7,0.06)';
+    const labelColor = isDark ? '#9aa6be' : '#64748b';
+    const presentCol = isDark ? '#D4FF24' : '#1558C9';
+    const presentBg  = isDark ? 'rgba(212,255,36,0.12)' : 'rgba(21,88,201,0.12)';
+    const lateCol    = '#1558C9';
+    const lateBg     = 'rgba(21,88,201,0.14)';
     const ctx = document.getElementById('trendChart').getContext('2d');
     trendChart = new Chart(ctx, {
         type: 'line',
         data: {
             labels: data.map(i => i.date.slice(5)),
             datasets: [
-                { label:'Present', data: data.map(i=>i.present_count), borderColor:'#10b981', backgroundColor:'rgba(16,185,129,0.08)', borderWidth:2.5, tension:0.4, fill:true, pointBackgroundColor:'#10b981', pointRadius:4, pointHoverRadius:6 },
-                { label:'Late',    data: data.map(i=>i.late_count),    borderColor:'#f59e0b', backgroundColor:'rgba(245,158,11,0.05)',  borderWidth:2.5, tension:0.4, fill:true, pointBackgroundColor:'#f59e0b', pointRadius:4, pointHoverRadius:6 }
+                { label:'Present', data: data.map(i=>i.present_count), borderColor:presentCol, backgroundColor:presentBg, borderWidth:2.5, tension:0.4, fill:true, pointBackgroundColor:presentCol, pointRadius:4, pointHoverRadius:6 },
+                { label:'Late',    data: data.map(i=>i.late_count),    borderColor:isDark ? '#1558C9' : '#ffb020', backgroundColor:isDark ? lateBg : 'rgba(255,176,32,0.1)', borderWidth:2.5, tension:0.4, fill:true, pointBackgroundColor:isDark ? '#1558C9' : '#ffb020', pointRadius:4, pointHoverRadius:6 }
             ]
         },
         options: {

@@ -16,12 +16,12 @@
     background:var(--bg-surface); color:var(--text-muted);
     flex-shrink:0;
 }
-.step-circle.active { background:var(--primary); color:#fff; border-color:var(--primary); box-shadow:0 0 0 6px var(--primary-glow); }
-.step-circle.done   { background:var(--success); color:#fff; border-color:var(--success); }
+.step-circle.active { background:var(--primary); color:var(--primary-ink); border-color:var(--primary); box-shadow:0 0 0 6px var(--primary-glow); }
+.step-circle.done   { background:var(--secondary); color:#fff; border-color:var(--secondary); }
 .step-label { font-size:0.78rem; font-weight:600; margin-top:0; color:var(--text-muted); }
 .step-label.active { color:var(--primary); }
 .step-connector { width:80px; height:2px; background:var(--border); margin:0; flex-shrink:0; transition:background 0.4s; }
-.step-connector.done { background:var(--success); }
+.step-connector.done { background:var(--secondary); }
 .step-with-label { display:flex; flex-direction:column; align-items:center; gap:8px; }
 
 .staff-form-card {
@@ -269,7 +269,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         }
 
         btnSave.disabled = true;
-        btnSave.innerHTML = '⏳ Saving...';
+        btnSave.textContent = 'Saving...';
         errEl.style.display = 'none';
 
         const payload = {

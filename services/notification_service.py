@@ -15,12 +15,12 @@ def send_attendance_alert(name, emp_id, date_str, time_str, recipient_email, con
     Sends a professional HTML attendance confirmation email.
     Called via FastAPI BackgroundTasks (non-blocking).
     """
-    sender_email = os.getenv("EMAIL_SENDER", "kunaldixit.2995@gmail.com")
+    sender_email = os.getenv("EMAIL_SENDER", "")
     app_password  = os.getenv("EMAIL_APP_PASSWORD", "")
     from_name     = os.getenv("EMAIL_FROM_NAME", "Face Attendance System")
 
-    if not app_password:
-        logger.warning("Email not sent: EMAIL_APP_PASSWORD not configured in .env")
+    if not sender_email or not app_password:
+        logger.warning("Email not sent: EMAIL_SENDER / EMAIL_APP_PASSWORD not configured in .env")
         return
 
     status_color = "#10b981" if status == "Present" else "#f59e0b"
@@ -132,12 +132,12 @@ def send_welcome_email(name, emp_id, role, dob, contact, email):
     Sends a welcome / registration confirmation email.
     Called via FastAPI BackgroundTasks (non-blocking).
     """
-    sender_email = os.getenv("EMAIL_SENDER", "kunaldixit.2995@gmail.com")
+    sender_email = os.getenv("EMAIL_SENDER", "")
     app_password  = os.getenv("EMAIL_APP_PASSWORD", "")
     from_name     = os.getenv("EMAIL_FROM_NAME", "Face Attendance System")
 
-    if not app_password:
-        logger.warning("Welcome email not sent: EMAIL_APP_PASSWORD not configured in .env")
+    if not sender_email or not app_password:
+        logger.warning("Welcome email not sent: EMAIL_SENDER / EMAIL_APP_PASSWORD not configured in .env")
         return
 
     recipient = email if email else sender_email

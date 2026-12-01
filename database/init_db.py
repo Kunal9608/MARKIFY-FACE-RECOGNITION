@@ -30,16 +30,21 @@ def init_db():
     c.execute('''
         CREATE TABLE IF NOT EXISTS staff (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
+            tenant_id TEXT NOT NULL DEFAULT 'default',
             name TEXT NOT NULL,
-            employee_code TEXT UNIQUE NOT NULL,
+            employee_code TEXT NOT NULL,
             dob TEXT NOT NULL,
             role TEXT,
-            salary REAL,
+            salary TEXT,
             aadhaar TEXT,
             contact TEXT,
             email TEXT,
             face_encoding BLOB,
-            created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+            contact_hash TEXT,
+            aadhaar_hash TEXT,
+            email_hash TEXT,
+            created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+            UNIQUE(tenant_id, employee_code)
         )
     ''')
 
@@ -47,6 +52,7 @@ def init_db():
     c.execute('''
         CREATE TABLE IF NOT EXISTS attendance (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
+            tenant_id TEXT NOT NULL DEFAULT 'default',
             staff_id INTEGER NOT NULL,
             date TEXT NOT NULL,
             time TEXT NOT NULL,
@@ -57,12 +63,36 @@ def init_db():
         )
     ''')
 
+    # Multi-Client API Keys Table
+    c.execute('''
+        CREATE TABLE IF NOT EXISTS api_keys (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            client_name TEXT NOT NULL,
+            tenant_id TEXT UNIQUE NOT NULL,
+            key_prefix TEXT NOT NULL,
+            key_hash TEXT UNIQUE NOT NULL,
+            scopes TEXT NOT NULL DEFAULT 'mark,attendance:read,staff:read,staff:write,reports:read',
+            office_time TEXT NOT NULL DEFAULT '09:00',
+            server_status TEXT NOT NULL DEFAULT 'online',
+            is_active INTEGER NOT NULL DEFAULT 1,
+            last_used_at TEXT,
+            created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+        )
+    ''')
+
     # Insert default admin and settings if empty
     from werkzeug.security import generate_password_hash
+    from dotenv import load_dotenv
+    import secrets as _secrets
+    load_dotenv()
     c.execute("SELECT id FROM admin WHERE username='admin'")
     if not c.fetchone():
-        c.execute("INSERT INTO admin (username, password) VALUES (?, ?)", 
-                  ('admin', generate_password_hash('admin123')))
+        default_pwd = os.getenv("ADMIN_DEFAULT_PASSWORD")
+        if not default_pwd:
+            default_pwd = _secrets.token_urlsafe(12)
+            print(f"[INIT] Generated one-time admin password for 'admin': {default_pwd}")
+        c.execute("INSERT INTO admin (username, password) VALUES (?, ?)",
+                  ('admin', generate_password_hash(default_pwd)))
     
     c.execute("SELECT key FROM settings WHERE key='office_time'")
     if not c.fetchone():

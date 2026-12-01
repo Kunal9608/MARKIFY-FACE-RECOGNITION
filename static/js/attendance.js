@@ -33,15 +33,29 @@ document.addEventListener('DOMContentLoaded', async () => {
     updateClock();
     setInterval(updateClock, 1000);
 
+    // ─── Sync Theme Live from Settings ───────────────────────────────
+    async function syncTheme() {
+        try {
+            const res = await fetch('/api/settings');
+            const data = await res.json();
+            if (data.success && data.data && data.data.theme) {
+                document.documentElement.setAttribute('data-theme', data.data.theme);
+            }
+        } catch (e) {}
+    }
+
     // ─── Init: Fetch server settings ─────────────────────────────────
     async function init() {
         try {
             const res  = await fetch('/api/settings');
             const data = await res.json();
             if (data.success && data.data) {
+                if (data.data.theme) {
+                    document.documentElement.setAttribute('data-theme', data.data.theme);
+                }
                 autoMode = (data.data.camera_mode === 'auto');
                 if (data.data.server_status === 'offline') {
-                    statusEl.textContent = '⚠ Server is currently offline. Check-ins are disabled.';
+                    statusEl.textContent = 'Server is currently offline. Check-ins are disabled.';
                     statusEl.style.color = 'var(--danger)';
                     return;
                 }
@@ -49,6 +63,10 @@ document.addEventListener('DOMContentLoaded', async () => {
         } catch (e) {
             console.warn('Could not fetch settings, defaulting to manual mode.', e);
         }
+
+        // Keep theme synced if changed in Admin Settings
+        setInterval(syncTheme, 5000);
+        window.addEventListener('focus', syncTheme);
 
         if (autoMode) {
             btnMark.classList.add('hidden');
@@ -78,11 +96,11 @@ document.addEventListener('DOMContentLoaded', async () => {
             statusEl.textContent = autoMode ? 'Auto Scanning Active...' : 'Camera Ready. Press to scan.';
         } catch (err) {
             if (err.name === 'NotAllowedError' || err.name === 'PermissionDeniedError') {
-                statusEl.textContent = '⛔ Camera access denied. Please allow camera permissions in your browser settings.';
+                statusEl.textContent = 'Camera access denied. Please allow camera permissions in your browser settings.';
             } else if (err.name === 'NotFoundError') {
-                statusEl.textContent = '📷 No camera found. Please connect a webcam.';
+                statusEl.textContent = 'No camera found. Please connect a webcam.';
             } else {
-                statusEl.textContent = '⚠ Camera error: ' + err.message;
+                statusEl.textContent = 'Camera error: ' + err.message;
             }
             statusEl.style.color = 'var(--danger)';
         }

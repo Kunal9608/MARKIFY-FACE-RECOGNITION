@@ -1,0 +1,318 @@
+{% extends "admin/base_admin.html" %}
+
+{% block title %}API Clients{% endblock %}
+{% block header %}Multi-Client API Keys &amp; Integrations{% endblock %}
+
+{% block content %}
+<style>
+.clients-top-grid {
+    display: grid;
+    grid-template-columns: 1fr 1.25fr;
+    gap: 24px;
+    margin-bottom: 28px;
+}
+.client-card {
+    background: var(--bg-surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-xl);
+    padding: 26px;
+    box-shadow: var(--shadow-md);
+}
+.client-card h3 {
+    font-size: 0.98rem;
+    margin-bottom: 18px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+.scopes-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+.scope-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 7px 12px;
+    border-radius: 10px;
+    background: var(--bg-elevated);
+    border: 1px solid var(--border);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.75rem;
+    color: var(--text-secondary);
+    cursor: pointer;
+    user-select: none;
+}
+.scope-chip input { accent-color: var(--primary); }
+.code-box {
+    background: var(--bg-main);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px 16px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.74rem;
+    color: var(--text-secondary);
+    overflow-x: auto;
+    line-height: 1.55;
+    white-space: pre;
+}
+.key-reveal-box {
+    background: var(--bg-main);
+    border: 1px solid var(--primary);
+    border-radius: 12px;
+    padding: 14px 16px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.84rem;
+    color: var(--primary);
+    word-break: break-all;
+    margin: 14px 0;
+}
+.mono-tag {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.75rem;
+    padding: 3px 9px;
+    border-radius: 6px;
+    background: var(--bg-elevated);
+    border: 1px solid var(--border);
+    color: var(--text-primary);
+}
+@media (max-width: 1024px) {
+    .clients-top-grid { grid-template-columns: 1fr; }
+}
+</style>
+
+<div class="clients-top-grid">
+    <!-- Create Client Form -->
+    <div class="client-card">
+        <h3>
+            <span class="section-dot green"></span>
+            Provision New External Client
+        </h3>
+        <form id="create-client-form" autocomplete="off">
+            <div class="form-group">
+                <label>Client / Software Name</label>
+                <input type="text" id="client_name" class="form-control" placeholder="e.g. PathLab Diagnostics" required minlength="2" maxlength="80">
+            </div>
+            <div class="form-group">
+                <label>Official Start Time (Late Cutoff)</label>
+                <input type="time" id="client_office_time" class="form-control" value="09:00" required>
+            </div>
+            <div class="form-group">
+                <label>API Permissions (Scopes)</label>
+                <div class="scopes-grid">
+                    <label class="scope-chip"><input type="checkbox" name="scope" value="mark" checked> mark</label>
+                    <label class="scope-chip"><input type="checkbox" name="scope" value="attendance:read" checked> attendance:read</label>
+                    <label class="scope-chip"><input type="checkbox" name="scope" value="staff:read" checked> staff:read</label>
+                    <label class="scope-chip"><input type="checkbox" name="scope" value="staff:write" checked> staff:write</label>
+                    <label class="scope-chip"><input type="checkbox" name="scope" value="reports:read" checked> reports:read</label>
+                </div>
+            </div>
+            <button type="submit" id="btn-create-client" class="btn btn-primary" style="width:100%; padding:13px;">
+                Generate Tenant &amp; API Key
+            </button>
+        </form>
+    </div>
+
+    <!-- Integration Quickstart -->
+    <div class="client-card">
+        <h3>
+            <span class="section-dot blue"></span>
+            External Software Integration (/api/v1)
+        </h3>
+        <p style="font-size:0.84rem; color:var(--text-secondary); margin-bottom:14px; line-height:1.55;">
+            Each client gets an isolated tenant database partition. Send <span class="mono-tag">X-API-Key</span> from your PathLab backend to register staff, mark face attendance, and fetch real-time reports.
+        </p>
+        <div class="code-box" id="integration-snippet"># 1. Register Staff (from PathLab backend)
+POST /api/v1/staff
+Headers: X-API-Key: mk_live_YOUR_KEY
+Body: { "name": "RAHUL", "employee_code": "PL101", "dob": "1996-05-10",
+        "role": "PHLEBOTOMIST", "aadhaar": "1234-5678-9012",
+        "contact": "+91 9876543210", "email": "rahul@pathlab.in",
+        "salary": 28000, "image": "data:image/jpeg;base64,..." }
+
+# 2. Mark Attendance (PathLab camera capture -> backend -> Markify)
+POST /api/v1/mark
+Headers: X-API-Key: mk_live_YOUR_KEY
+Body: { "image": "data:image/jpeg;base64,..." }
+
+# 3. Fetch Real-Time Attendance &amp; Dashboard in PathLab Admin
+GET /api/v1/attendance?date=2026-11-28
+GET /api/v1/reports/dashboard</div>
+    </div>
+</div>
+
+<!-- Clients Table -->
+<div class="table-wrapper">
+    <table class="data-table">
+        <thead>
+            <tr>
+                <th>Client / Tenant</th>
+                <th>Key Prefix</th>
+                <th>Staff</th>
+                <th>Today Present</th>
+                <th>Start Time</th>
+                <th>Status</th>
+                <th>Last Used</th>
+                <th style="text-align:right;">Actions</th>
+            </tr>
+        </thead>
+        <tbody id="clients-tbody">
+            <tr class="skeleton-row">
+                <td><span></span></td><td><span></span></td><td><span></span></td>
+                <td><span></span></td><td><span></span></td><td><span></span></td>
+                <td><span></span></td><td><span></span></td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+
+<!-- One-Time API Key Reveal Modal -->
+<div id="key-modal" class="modal-overlay" style="display:none;">
+    <div class="modal-content" style="max-width:500px;">
+        <h3 style="margin-bottom:8px;">API Key Generated</h3>
+        <p style="font-size:0.84rem; color:var(--text-secondary); line-height:1.5;">
+            Copy and save this key in your external software backend (<strong id="modal-client-name"></strong>). For security, the full key is hashed in Markify and <strong>will not be shown again</strong>.
+        </p>
+        <div class="key-reveal-box" id="modal-api-key"></div>
+        <div style="display:flex; gap:12px;">
+            <button type="button" class="btn btn-primary" id="btn-copy-key" style="flex:1;">Copy API Key</button>
+            <button type="button" class="btn btn-outline" onclick="document.getElementById('key-modal').style.display='none'" style="flex:0.6;">Done</button>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+async function loadClients() {
+    const tbody = document.getElementById('clients-tbody');
+    try {
+        const res = await fetch('/api/clients');
+        const out = await res.json();
+        tbody.innerHTML = '';
+        if (!out.success || !out.data.length) {
+            tbody.innerHTML = `<tr><td colspan="8" style="text-align:center; padding:36px; color:var(--text-muted);">No external API clients yet. Create your first client (e.g. PathLab) above.</td></tr>`;
+            return;
+        }
+        out.data.forEach(c => {
+            const tr = document.createElement('tr');
+            const statusBadge = c.is_active
+                ? `<span class="badge success">Active</span>`
+                : `<span class="badge danger">Revoked</span>`;
+            const termBadge = c.server_status === 'online'
+                ? `<span class="badge secondary" style="margin-left:6px;">Online</span>`
+                : `<span class="badge warning" style="margin-left:6px;">Offline</span>`;
+
+            tr.innerHTML = `
+                <td>
+                    <strong style="display:block;">${c.client_name}</strong>
+                    <span class="mono-tag">${c.tenant_id}</span>
+                </td>
+                <td><span class="mono-tag">${c.key_prefix}•••</span></td>
+                <td><strong>${c.staff_count}</strong></td>
+                <td><strong>${c.today_present}</strong></td>
+                <td><span class="mono-tag">${c.office_time}</span></td>
+                <td>${statusBadge}${termBadge}</td>
+                <td style="font-size:0.78rem; color:var(--text-muted);">${c.last_used_at || 'Never'}</td>
+                <td style="text-align:right;">
+                    <div style="display:inline-flex; gap:6px; flex-wrap:wrap; justify-content:flex-end;">
+                        <button class="btn btn-outline" style="padding:6px 11px; font-size:0.76rem;" onclick="toggleActive(${c.id}, ${!c.is_active})">${c.is_active ? 'Revoke' : 'Enable'}</button>
+                        <button class="btn btn-outline" style="padding:6px 11px; font-size:0.76rem;" onclick="toggleOnline(${c.id}, '${c.server_status === 'online' ? 'offline' : 'online'}')">${c.server_status === 'online' ? 'Pause' : 'Resume'}</button>
+                        <button class="btn btn-secondary" style="padding:6px 11px; font-size:0.76rem;" onclick="rotateKey(${c.id})">Rotate Key</button>
+                        <button class="btn btn-danger" style="padding:6px 11px; font-size:0.76rem;" onclick="deleteClient(${c.id}, '${c.client_name.replace(/'/g, '')}')">Delete</button>
+                    </div>
+                </td>`;
+            tbody.appendChild(tr);
+        });
+    } catch (e) {
+        tbody.innerHTML = `<tr><td colspan="8" style="text-align:center; padding:30px; color:var(--danger);">Failed to load clients.</td></tr>`;
+    }
+}
+
+function showKeyModal(clientName, apiKey) {
+    document.getElementById('modal-client-name').textContent = clientName;
+    document.getElementById('modal-api-key').textContent = apiKey;
+    document.getElementById('key-modal').style.display = 'flex';
+}
+
+document.getElementById('btn-copy-key').addEventListener('click', async () => {
+    const val = document.getElementById('modal-api-key').textContent;
+    await navigator.clipboard.writeText(val);
+    showToast('API key copied to clipboard.', 'success', 'Copied');
+});
+
+document.getElementById('create-client-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const btn = document.getElementById('btn-create-client');
+    btn.disabled = true;
+    const scopes = Array.from(document.querySelectorAll('input[name="scope"]:checked')).map(el => el.value);
+    try {
+        const res = await fetch('/api/clients', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                client_name: document.getElementById('client_name').value,
+                office_time: document.getElementById('client_office_time').value,
+                scopes
+            })
+        });
+        const out = await res.json();
+        if (out.success) {
+            e.target.reset();
+            document.getElementById('client_office_time').value = '09:00';
+            showKeyModal(out.data.client_name, out.data.api_key);
+            await loadClients();
+        } else {
+            showToast(out.message || 'Could not create client.', 'error');
+        }
+    } finally {
+        btn.disabled = false;
+    }
+});
+
+async function toggleActive(id, nextState) {
+    const res = await fetch(`/api/clients/${id}`, {
+        method: 'PATCH', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ is_active: nextState })
+    });
+    const out = await res.json();
+    showToast(out.message, out.success ? 'success' : 'error');
+    loadClients();
+}
+
+async function toggleOnline(id, nextStatus) {
+    const res = await fetch(`/api/clients/${id}`, {
+        method: 'PATCH', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ server_status: nextStatus })
+    });
+    const out = await res.json();
+    showToast(out.message, out.success ? 'success' : 'error');
+    loadClients();
+}
+
+async function rotateKey(id) {
+    if (!confirm('Rotate API key? The previous key will stop working immediately.')) return;
+    const res = await fetch(`/api/clients/${id}/rotate`, { method: 'POST' });
+    const out = await res.json();
+    if (out.success) {
+        showKeyModal(out.data.client_name, out.data.api_key);
+        loadClients();
+    } else {
+        showToast(out.message || 'Rotation failed.', 'error');
+    }
+}
+
+async function deleteClient(id, name) {
+    if (!confirm(`Delete "${name}" and ALL its staff & attendance records?`)) return;
+    const res = await fetch(`/api/clients/${id}`, { method: 'DELETE' });
+    const out = await res.json();
+    showToast(out.message, out.success ? 'success' : 'error');
+    loadClients();
+}
+
+document.addEventListener('DOMContentLoaded', loadClients);
+</script>
+{% endblock %}

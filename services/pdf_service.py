@@ -129,12 +129,12 @@ def _build_table(records):
     return table
 
 
-async def generate_daily_pdf(date_str):
+async def generate_daily_pdf(date_str, tenant_id: str = "default"):
     """
     Generate a daily attendance PDF for date_str (YYYY-MM-DD).
     Returns a BytesIO buffer.
     """
-    records = await AttendanceModel.get_all_attendance(date_str)
+    records = await AttendanceModel.get_all_attendance(date_str, tenant_id=tenant_id)
     buffer  = BytesIO()
     doc = SimpleDocTemplate(
         buffer, pagesize=A4,
@@ -171,19 +171,16 @@ async def generate_daily_pdf(date_str):
     return buffer
 
 
-async def generate_individual_pdf(emp_code, start_str, end_str):
+async def generate_individual_pdf(emp_code, start_str, end_str, tenant_id: str = "default"):
     """
     Generate an individual staff report.
     Returns a BytesIO buffer.
     """
     records = await AttendanceModel.get_attendance_filtered(
-        date=None, emp_id=emp_code, start=start_str, end=end_str, limit=500)
+        date=None, emp_id=emp_code, start=start_str, end=end_str, limit=500, tenant_id=tenant_id)
     
-    # We'll fetch staff details from the first record if available, 
-    # or we can add get_staff_by_code to StaffModel.
-    # To be safe, I'll update StaffModel with get_staff_by_code.
     from models.staff_model import StaffModel
-    staff = await StaffModel.get_staff_by_code(emp_code)
+    staff = await StaffModel.get_staff_by_code(emp_code, tenant_id=tenant_id)
     staff = staff or {}
 
     buffer = BytesIO()

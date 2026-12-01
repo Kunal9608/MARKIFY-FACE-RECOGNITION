@@ -38,13 +38,13 @@
 
 <!-- Month Summary Cards -->
 <div class="stats-grid" style="margin-bottom:32px;" id="month-stats">
-    <div class="stat-card"><div class="stat-icon icon-primary">📊</div>
+    <div class="stat-card"><div class="stat-icon icon-primary"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg></div>
         <div class="stat-info"><h3>This Month – Present</h3><p id="m-present" class="skeleton" style="width:80px;height:42px;border-radius:8px;">&nbsp;</p></div></div>
-    <div class="stat-card"><div class="stat-icon icon-warning">⏰</div>
+    <div class="stat-card"><div class="stat-icon icon-warning"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg></div>
         <div class="stat-info"><h3>This Month – Late</h3><p id="m-late" class="skeleton" style="width:80px;height:42px;border-radius:8px;">&nbsp;</p></div></div>
-    <div class="stat-card"><div class="stat-icon icon-success">🎯</div>
+    <div class="stat-card"><div class="stat-icon icon-success"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg></div>
         <div class="stat-info"><h3>Avg Attendance %</h3><p id="m-pct" class="skeleton" style="width:80px;height:42px;border-radius:8px;">&nbsp;</p></div></div>
-    <div class="stat-card"><div class="stat-icon icon-danger">🔁</div>
+    <div class="stat-card"><div class="stat-icon icon-danger"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg></div>
         <div class="stat-info"><h3>Total Working Days</h3><p id="m-days" class="skeleton" style="width:80px;height:42px;border-radius:8px;">&nbsp;</p></div></div>
 </div>
 
@@ -94,10 +94,12 @@ document.addEventListener('DOMContentLoaded', async () => {
     const data = await res.json();
     if (!data.success) return;
 
-    const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
-    const grid   = isDark ? 'rgba(255,255,255,0.05)' : 'rgba(0,0,0,0.04)';
-    const tick   = isDark ? '#4a6080' : '#94a3b8';
+    const isDark = document.documentElement.getAttribute('data-theme') !== 'light';
+    const grid   = isDark ? 'rgba(255,255,255,0.06)' : 'rgba(3,4,7,0.06)';
+    const tick   = isDark ? '#9aa6be' : '#64748b';
     const chartFont = { family: "'Plus Jakarta Sans',sans-serif", size: 11, weight: '600' };
+    const limeCol   = '#D4FF24';
+    const cobaltCol = '#1558C9';
 
     const empStats   = data.data.employee_stats  || [];
     const topLate    = data.data.top_late         || [];
@@ -127,7 +129,7 @@ document.addEventListener('DOMContentLoaded', async () => {
                     label: 'Attendance %',
                     data: empStats.map(e => e.attendance_pct),
                     backgroundColor: empStats.map(e => e.attendance_pct >= 75
-                        ? 'rgba(16,185,129,0.75)' : 'rgba(239,68,68,0.7)'),
+                        ? 'rgba(212,255,36,0.85)' : 'rgba(255,71,87,0.75)'),
                     borderRadius: 6, borderSkipped: false
                 }]
             },
@@ -157,8 +159,8 @@ document.addEventListener('DOMContentLoaded', async () => {
             data: {
                 labels: weekly.map(w => w.week),
                 datasets: [
-                    { label:'Present', data: weekly.map(w=>w.present), borderColor:'#10b981', backgroundColor:'rgba(16,185,129,0.08)', fill:true, tension:0.4, borderWidth:2.5, pointRadius:4 },
-                    { label:'Late',    data: weekly.map(w=>w.late),    borderColor:'#f59e0b', backgroundColor:'rgba(245,158,11,0.06)',  fill:true, tension:0.4, borderWidth:2.5, pointRadius:4 }
+                    { label:'Present', data: weekly.map(w=>w.present), borderColor:limeCol, backgroundColor:'rgba(212,255,36,0.1)', fill:true, tension:0.4, borderWidth:2.5, pointRadius:4 },
+                    { label:'Late',    data: weekly.map(w=>w.late),    borderColor:cobaltCol, backgroundColor:'rgba(21,88,201,0.12)',  fill:true, tension:0.4, borderWidth:2.5, pointRadius:4 }
                 ]
             },
             options: lineOptions(grid, tick, chartFont)
@@ -172,8 +174,8 @@ document.addEventListener('DOMContentLoaded', async () => {
             data: {
                 labels: monthly.map(m => m.month),
                 datasets: [
-                    { label:'Present', data: monthly.map(m=>m.present), backgroundColor:'rgba(37,99,235,0.75)', borderRadius:5, borderSkipped:false },
-                    { label:'Late',    data: monthly.map(m=>m.late),    backgroundColor:'rgba(245,158,11,0.7)',  borderRadius:5, borderSkipped:false }
+                    { label:'Present', data: monthly.map(m=>m.present), backgroundColor:'rgba(212,255,36,0.85)', borderRadius:5, borderSkipped:false },
+                    { label:'Late',    data: monthly.map(m=>m.late),    backgroundColor:'rgba(21,88,201,0.85)',  borderRadius:5, borderSkipped:false }
                 ]
             },
             options: barOptions('Count', grid, tick, chartFont)
