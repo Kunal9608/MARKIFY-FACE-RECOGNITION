@@ -1,0 +1,12 @@
+services:
+  markify:
+    build: .
+    container_name: markify-attendance
+    ports:
+      - "3000:3000"
+      - "3001:3001"
+    env_file:
+      - .env
+    volumes:
+      - ./database:/app/database
+    restart: unless-stopped

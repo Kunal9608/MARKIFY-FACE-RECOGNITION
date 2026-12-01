@@ -1,13 +1,9 @@
 services:
   - type: web
     name: markify-face-recognition
-    runtime: python
+    runtime: docker
     plan: free
-    buildCommand: pip install --upgrade pip && pip install -r requirements.txt
-    startCommand: python main.py
     envVars:
-      - key: PYTHON_VERSION
-        value: 3.11.9
       - key: HTTPS_ONLY
         value: "true"
       - key: DATA_ENCRYPTION_KEY

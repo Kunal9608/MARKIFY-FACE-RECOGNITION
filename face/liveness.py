@@ -1,6 +1,9 @@
 import cv2
 import numpy as np
-import face_recognition
+try:
+    import face_recognition
+except ImportError:
+    from face import fr_engine as face_recognition
 
 def check_liveness(image_data):
     """
